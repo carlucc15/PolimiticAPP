@@ -314,6 +314,11 @@ public struct GameMatch: Identifiable, Codable, Equatable {
         polimiScore != nil && opponentScore != nil
     }
     
+    // Vittoria a tavolino (20-0): non incide su gare giocate né medie statistiche
+    public var isForfeitWin: Bool {
+        polimiScore == 20 && opponentScore == 0
+    }
+    
     public var isWin: Bool? {
         guard let p = polimiScore, let o = opponentScore else { return nil }
         if p == o { return nil }
@@ -322,6 +327,9 @@ public struct GameMatch: Identifiable, Codable, Equatable {
     
     public var outcomeLabel: String {
         guard let p = polimiScore, let o = opponentScore else { return "In programma" }
+        if isForfeitWin {
+            return "VINTA A TAVOLINO 20-0"
+        }
         if p > o {
             return "VINTA \(p)-\(o)"
         } else if p < o {
@@ -708,6 +716,7 @@ public final class TeamDataStore: ObservableObject {
         
         var seasonTotal = base
         for match in matches {
+            if match.isForfeitWin { continue } // Partita vinta 20-0 a tavolino: statistiche invariate
             if let pStat = match.playerStats.first(where: { $0.number == number }) {
                 seasonTotal.points += pStat.points
                 seasonTotal.freeThrowsMade += pStat.freeThrowsMade
@@ -726,6 +735,7 @@ public final class TeamDataStore: ObservableObject {
     public func matchBreakdown(forPlayerNumber number: Int) -> [(match: GameMatch, stat: LivePlayerStat)] {
         var result: [(match: GameMatch, stat: LivePlayerStat)] = []
         for match in matches {
+            if match.isForfeitWin { continue } // Esclude le vittorie 20-0 a tavolino dalle stats individuali
             if let pStat = match.playerStats.first(where: { $0.number == number }),
                (pStat.hasActiveActivity || match.isCompleted) {
                 result.append((match: match, stat: pStat))

@@ -228,7 +228,7 @@ struct MatchStatsDetailView: View {
                                             .font(.system(size: 18, weight: .bold, design: .monospaced))
                                     }
                                     Spacer()
-                                    Text(won ? "PARTITA VINTA" : (pScore < oScore ? "PARTITA PERSA" : "PAREGGIO"))
+                                    Text(match.isForfeitWin ? "VINTA A TAVOLINO" : (won ? "PARTITA VINTA" : (pScore < oScore ? "PARTITA PERSA" : "PAREGGIO")))
                                         .font(.system(size: 11, weight: .black, design: .rounded))
                                         .padding(.horizontal, 10)
                                         .padding(.vertical, 5)

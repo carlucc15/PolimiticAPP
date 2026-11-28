@@ -659,9 +659,14 @@
       return `<div class="num-circle ${extraClass}">${showHash ? '#' : ''}${num}</div>`;
     }
 
+    function isForfeitWin(m) {
+      return m && m.polimiScore === 20 && m.opponentScore === 0;
+    }
+
     function totalStatsForPlayer(num) {
       let pts = 0, ftM = 0, ftX = 0, reb = 0, fl = 0, gp = 0;
       matches.forEach(m => {
+        if (isForfeitWin(m)) return; // Vittoria 20-0 a tavolino: statistiche invariate
         const p = m.playerStats.find(x => x.number === num);
         if (p) {
           const pPts = p.points || 0;
@@ -679,6 +684,7 @@
     function matchBreakdownForPlayer(num) {
       const result = [];
       matches.forEach(m => {
+        if (isForfeitWin(m)) return; // Esclude le vittorie 20-0 a tavolino
         const p = m.playerStats.find(x => x.number === num);
         if (p && ((p.points || 0) > 0 || p.freeThrowsMade + p.freeThrowsMissed > 0 || p.rebounds > 0 || p.fouls > 0 || m.isCompleted)) {
           result.push({ match: m, stat: p });
@@ -1231,7 +1237,8 @@
         let outcomeBadge = "";
         if (isLocked) {
           const won = m.polimiScore > m.opponentScore;
-          outcomeBadge = `<span class="badge ${won?'badge-win':'badge-loss'}">${won?'VINTA':'PERSA'} ${m.polimiScore}-${m.opponentScore}</span>`;
+          const label = isForfeitWin(m) ? "VINTA A TAVOLINO 20-0" : `${won?'VINTA':'PERSA'} ${m.polimiScore}-${m.opponentScore}`;
+          outcomeBadge = `<span class="badge ${won?'badge-win':'badge-loss'}">${label}</span>`;
         }
 
         const title = m.isHome ? `Politecnico - ${m.opponent}` : `${m.opponent} - Politecnico`;
@@ -1355,7 +1362,8 @@
           let outcome = "";
           if (m.polimiScore !== null && m.opponentScore !== null) {
             const won = m.polimiScore > m.opponentScore;
-            outcome = `<div style="margin-top:8px"><span class="badge ${won?'badge-win':'badge-loss'}">PARTITA ${won?'VINTA':'PERSA'} (${m.polimiScore}-${m.opponentScore})</span></div>`;
+            const outText = isForfeitWin(m) ? "VINTA A TAVOLINO (20-0 • Statistiche invariate)" : `PARTITA ${won?'VINTA':'PERSA'} (${m.polimiScore}-${m.opponentScore})`;
+            outcome = `<div style="margin-top:8px"><span class="badge ${won?'badge-win':'badge-loss'}">${outText}</span></div>`;
           }
           const commentsArr = Array.isArray(m.comments) ? m.comments : [];
           let commentsHtml = "";
@@ -1522,7 +1530,8 @@
             let badge = `<span style="font-size:11px;color:var(--text-secondary)">In programma</span>`;
             if (m.polimiScore !== null && m.opponentScore !== null) {
               const won = m.polimiScore > m.opponentScore;
-              badge = `<span class="badge ${won?'badge-win':'badge-loss'}">${won?'VINTA':'PERSA'} ${m.polimiScore}-${m.opponentScore}</span>`;
+              const bText = isForfeitWin(m) ? "VINTA A TAVOLINO 20-0" : `${won?'VINTA':'PERSA'} ${m.polimiScore}-${m.opponentScore}`;
+              badge = `<span class="badge ${won?'badge-win':'badge-loss'}">${bText}</span>`;
             }
             const cArr = Array.isArray(m.comments) ? m.comments : [];
             let previewComment = "";
