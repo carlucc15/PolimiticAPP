@@ -52,6 +52,9 @@ struct RosterView: View {
                     
                     ScrollView {
                         VStack(spacing: 14) {
+                            // SEZIONE COACH ALL'INIZIO DEL ROSTER (Carlo Simone & Niccolò Casoli)
+                            CoachesRosterSection()
+                            
                             // MODALITÀ GIOCATRICE: In grande le SUE statistiche in alto, poi più piccole sotto le compagne
                             if let myPlayer = loggedInPlayer {
                                 let myStats = dataStore.totalStats(forPlayerNumber: myPlayer.number)
@@ -183,6 +186,149 @@ struct RosterView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     OneTapSyncButton()
                 }
+            }
+        }
+    }
+}
+
+// MARK: - Sezione Coach in cima al Roster (Carlo Simone & Niccolò Casoli)
+struct CoachesRosterSection: View {
+    @ObservedObject private var dataStore = TeamDataStore.shared
+    @ObservedObject private var auth = AuthManager.shared
+    
+    let coachNames = ["Carlo Simone", "Niccolò Casoli"]
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack {
+                Text("COACH")
+                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .foregroundColor(.white.opacity(0.85))
+                    .tracking(0.8)
+                Spacer()
+            }
+            .padding(.horizontal, 18)
+            
+            ForEach(coachNames, id: \.self) { name in
+                let stat = dataStore.totalCoachStat(forName: name)
+                let isCarlo = name.lowercased().contains("carlo")
+                
+                VStack(spacing: 10) {
+                    HStack(spacing: 12) {
+                        Text(isCarlo ? "CS" : "NC")
+                            .font(.system(size: 16, weight: .black, design: .monospaced))
+                            .frame(width: 44, height: 44)
+                            .background((isCarlo ? Color.blue : Color.orange).opacity(0.25))
+                            .foregroundColor(isCarlo ? .cyan : .orange)
+                            .clipShape(Circle())
+                        
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(name)
+                                .font(.system(size: 17, weight: .bold, design: .rounded))
+                                .foregroundColor(.primary)
+                            Text("Coach")
+                                .font(.system(size: 12, weight: .semibold, design: .rounded))
+                                .foregroundColor(isCarlo ? .cyan : .orange)
+                        }
+                        Spacer()
+                    }
+                    
+                    HStack(spacing: 10) {
+                        // BESTEMMIE
+                        VStack(spacing: 6) {
+                            Text("BESTEMMIE")
+                                .font(.system(size: 9, weight: .bold, design: .rounded))
+                                .foregroundColor(.red)
+                            Text("\(stat.bestemmie)")
+                                .font(.system(size: 21, weight: .black, design: .monospaced))
+                                .foregroundColor(.primary)
+                            if auth.isCoach {
+                                HStack(spacing: 6) {
+                                    Button(action: {
+                                        dataStore.adjustCoachStat(name: name, bestemmieDelta: -1)
+                                    }) {
+                                        Image(systemName: "minus")
+                                            .font(.system(size: 10, weight: .bold))
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.vertical, 5)
+                                            .background(Color.primary.opacity(0.08))
+                                            .foregroundColor(stat.bestemmie > 0 ? .primary : .secondary.opacity(0.35))
+                                            .clipShape(Capsule())
+                                    }
+                                    .disabled(stat.bestemmie == 0)
+                                    
+                                    Button(action: {
+                                        dataStore.adjustCoachStat(name: name, bestemmieDelta: 1)
+                                    }) {
+                                        Image(systemName: "plus")
+                                            .font(.system(size: 10, weight: .bold))
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.vertical, 5)
+                                            .background(Color.red.opacity(0.22))
+                                            .foregroundColor(.red)
+                                            .clipShape(Capsule())
+                                    }
+                                }
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 9)
+                        .padding(.horizontal, 8)
+                        .background(Color.primary.opacity(0.05))
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        
+                        // FALLI TECNICI
+                        VStack(spacing: 6) {
+                            Text("FALLI TECNICI")
+                                .font(.system(size: 9, weight: .bold, design: .rounded))
+                                .foregroundColor(.orange)
+                            Text("\(stat.technicalFouls)")
+                                .font(.system(size: 21, weight: .black, design: .monospaced))
+                                .foregroundColor(.primary)
+                            if auth.isCoach {
+                                HStack(spacing: 6) {
+                                    Button(action: {
+                                        dataStore.adjustCoachStat(name: name, technicalFoulsDelta: -1)
+                                    }) {
+                                        Image(systemName: "minus")
+                                            .font(.system(size: 10, weight: .bold))
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.vertical, 5)
+                                            .background(Color.primary.opacity(0.08))
+                                            .foregroundColor(stat.technicalFouls > 0 ? .primary : .secondary.opacity(0.35))
+                                            .clipShape(Capsule())
+                                    }
+                                    .disabled(stat.technicalFouls == 0)
+                                    
+                                    Button(action: {
+                                        dataStore.adjustCoachStat(name: name, technicalFoulsDelta: 1)
+                                    }) {
+                                        Image(systemName: "plus")
+                                            .font(.system(size: 10, weight: .bold))
+                                            .frame(maxWidth: .infinity)
+                                            .padding(.vertical, 5)
+                                            .background(Color.orange.opacity(0.22))
+                                            .foregroundColor(.orange)
+                                            .clipShape(Capsule())
+                                    }
+                                }
+                            }
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 9)
+                        .padding(.horizontal, 8)
+                        .background(Color.primary.opacity(0.05))
+                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    }
+                }
+                .padding(14)
+                .background(.ultraThinMaterial)
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 18, style: .continuous)
+                        .stroke((isCarlo ? Color.cyan : Color.orange).opacity(0.25), lineWidth: 1)
+                )
+                .padding(.horizontal)
             }
         }
     }

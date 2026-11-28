@@ -223,6 +223,25 @@ public struct LivePlayerStat: Identifiable, Equatable, Codable {
     ]
 }
 
+// Statistiche Coach (Bestemmie & Falli Tecnici) per Carlo Simone e Niccolò Casoli
+public struct CoachStat: Identifiable, Codable, Equatable {
+    public var id: String { name }
+    public var name: String
+    public var bestemmie: Int = 0
+    public var technicalFouls: Int = 0
+    
+    public init(name: String, bestemmie: Int = 0, technicalFouls: Int = 0) {
+        self.name = name
+        self.bestemmie = bestemmie
+        self.technicalFouls = technicalFouls
+    }
+    
+    public static let defaultCoaches: [CoachStat] = [
+        CoachStat(name: "Carlo Simone"),
+        CoachStat(name: "Niccolò Casoli")
+    ]
+}
+
 // Singola nota/commento di un Coach su una partita (riconosce automaticamente Carlo Simone o Niccolò Casoli)
 public struct MatchComment: Identifiable, Codable, Equatable {
     public var id: UUID
@@ -252,9 +271,10 @@ public struct GameMatch: Identifiable, Codable, Equatable {
     public var isCompleted: Bool
     public var convocateNumbers: [Int]
     public var playerStats: [LivePlayerStat]
+    public var coachStats: [CoachStat]
     
     enum CodingKeys: String, CodingKey {
-        case id, opponent, dateString, isHome, notes, matchNotes, comments, polimiScore, opponentScore, isCompleted, convocateNumbers, playerStats
+        case id, opponent, dateString, isHome, notes, matchNotes, comments, polimiScore, opponentScore, isCompleted, convocateNumbers, playerStats, coachStats
     }
     
     public init(
@@ -269,7 +289,8 @@ public struct GameMatch: Identifiable, Codable, Equatable {
         opponentScore: Int? = nil,
         isCompleted: Bool = false,
         convocateNumbers: [Int]? = nil,
-        playerStats: [LivePlayerStat]? = nil
+        playerStats: [LivePlayerStat]? = nil,
+        coachStats: [CoachStat]? = nil
     ) {
         self.id = id
         self.opponent = opponent
@@ -284,6 +305,7 @@ public struct GameMatch: Identifiable, Codable, Equatable {
         let sortedRoster = LivePlayerStat.defaultPoliMiRoster.sorted { $0.number < $1.number }
         self.convocateNumbers = convocateNumbers ?? sortedRoster.prefix(12).map { $0.number }
         self.playerStats = playerStats ?? sortedRoster
+        self.coachStats = coachStats ?? CoachStat.defaultCoaches
     }
     
     public init(from decoder: Decoder) throws {
@@ -308,6 +330,7 @@ public struct GameMatch: Identifiable, Codable, Equatable {
             }
         }
         self.playerStats = decodedStats
+        self.coachStats = try c.decodeIfPresent([CoachStat].self, forKey: .coachStats) ?? CoachStat.defaultCoaches
     }
     
     public var hasFinalScore: Bool {
@@ -752,6 +775,39 @@ public final class TeamDataStore: ObservableObject {
                 matches[mIdx].playerStats[pIdx].rebounds = 0
                 matches[mIdx].playerStats[pIdx].fouls = 0
             }
+        }
+    }
+    
+    // Statistiche Coach (Bestemmie & Falli Tecnici) — sincronizzate automaticamente sul Cloud
+    public func totalCoachStat(forName name: String) -> CoachStat {
+        var total = CoachStat(name: name)
+        for match in matches {
+            if let c = match.coachStats.first(where: { $0.name == name }) {
+                total.bestemmie += c.bestemmie
+                total.technicalFouls += c.technicalFouls
+            }
+        }
+        return total
+    }
+    
+    public func adjustCoachStat(name: String, bestemmieDelta: Int = 0, technicalFoulsDelta: Int = 0) {
+        guard !matches.isEmpty else { return }
+        if matches[0].coachStats.isEmpty {
+            matches[0].coachStats = CoachStat.defaultCoaches
+        }
+        if let idx = matches[0].coachStats.firstIndex(where: { $0.name == name }) {
+            if bestemmieDelta != 0 {
+                matches[0].coachStats[idx].bestemmie = max(0, matches[0].coachStats[idx].bestemmie + bestemmieDelta)
+            }
+            if technicalFoulsDelta != 0 {
+                matches[0].coachStats[idx].technicalFouls = max(0, matches[0].coachStats[idx].technicalFouls + technicalFoulsDelta)
+            }
+        } else {
+            matches[0].coachStats.append(CoachStat(
+                name: name,
+                bestemmie: max(0, bestemmieDelta),
+                technicalFouls: max(0, technicalFoulsDelta)
+            ))
         }
     }
 }

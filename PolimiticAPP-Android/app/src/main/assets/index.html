@@ -391,6 +391,11 @@
       makeMatch("000000000010", "Cattolica",    "19/04/2027 • 18:45", false, "C.S. Rino Fenaroli, Viale Giovanni Suzzani 279, Milano")
     ];
 
+    const DEFAULT_COACH_STATS = [
+      { name: "Carlo Simone", bestemmie: 0, technicalFouls: 0 },
+      { name: "Niccolò Casoli", bestemmie: 0, technicalFouls: 0 }
+    ];
+
     function normalizeMatches(arr) {
       if (!Array.isArray(arr)) return arr;
       arr.forEach(m => {
@@ -403,8 +408,40 @@
         if (Array.isArray(m.convocateNumbers)) {
           m.convocateNumbers = m.convocateNumbers.map(n => n === 45 ? 31 : n);
         }
+        if (!Array.isArray(m.coachStats) || m.coachStats.length === 0) {
+          m.coachStats = JSON.parse(JSON.stringify(DEFAULT_COACH_STATS));
+        }
       });
       return arr;
+    }
+
+    function totalCoachStat(coachName) {
+      let b = 0, tf = 0;
+      matches.forEach(m => {
+        if (Array.isArray(m.coachStats)) {
+          const c = m.coachStats.find(x => x.name === coachName);
+          if (c) {
+            b += (c.bestemmie || 0);
+            tf += (c.technicalFouls || 0);
+          }
+        }
+      });
+      return { name: coachName, bestemmie: b, technicalFouls: tf };
+    }
+
+    function adjustCoachStat(coachName, field, delta) {
+      if (userRole !== "coach" || matches.length === 0) return;
+      if (!Array.isArray(matches[0].coachStats) || matches[0].coachStats.length === 0) {
+        matches[0].coachStats = JSON.parse(JSON.stringify(DEFAULT_COACH_STATS));
+      }
+      let c = matches[0].coachStats.find(x => x.name === coachName);
+      if (!c) {
+        c = { name: coachName, bestemmie: 0, technicalFouls: 0 };
+        matches[0].coachStats.push(c);
+      }
+      if (field === "bestemmie") c.bestemmie = Math.max(0, (c.bestemmie || 0) + delta);
+      if (field === "technicalFouls") c.technicalFouls = Math.max(0, (c.technicalFouls || 0) + delta);
+      saveLocalAndPush();
     }
 
     const AVAILABLE_COACHES = ["Carlo Simone", "Niccolò Casoli"];
@@ -975,6 +1012,49 @@
 
       let mainHtml = "";
       if (currentTab === 0) {
+        function renderCoachesSection() {
+          let html = `<div class="section-kicker">COACH</div>`;
+          AVAILABLE_COACHES.forEach(cName => {
+            const st = totalCoachStat(cName);
+            const isCarlo = cName.toLowerCase().includes("carlo");
+            const initials = isCarlo ? "CS" : "NC";
+            const accentColor = isCarlo ? "#7dd3fc" : "#fdba74";
+            const badgeBg = isCarlo ? "rgba(56,189,248,0.22)" : "rgba(251,146,60,0.22)";
+            const safeName = cName.replace(/'/g, "\\'");
+            html += `
+              <div class="card" style="border-color:${isCarlo ? 'rgba(125,211,252,0.28)' : 'rgba(251,146,60,0.28)'}">
+                <div class="player-header" style="margin-bottom:10px">
+                  <div class="num-circle" style="width:44px;height:44px;font-size:15px;background:${badgeBg};color:${accentColor}">${initials}</div>
+                  <div class="player-title">
+                    <h3 style="font-size:17px">${cName}</h3>
+                    <p style="color:${accentColor};font-weight:700">Coach</p>
+                  </div>
+                </div>
+                <div class="stats-grid-2">
+                  <div class="stat-box">
+                    <div class="label" style="color:#f87171">BESTEMMIE</div>
+                    <div class="val">${st.bestemmie}</div>
+                    ${isCoach ? `
+                    <div class="btn-row" style="margin-top:6px">
+                      <button class="mini-btn btn-neutral" onclick="adjustCoachStat('${safeName}','bestemmie',-1)">−</button>
+                      <button class="mini-btn" style="background:rgba(239,68,68,0.28);color:#fca5a5" onclick="adjustCoachStat('${safeName}','bestemmie',1)">+</button>
+                    </div>` : ''}
+                  </div>
+                  <div class="stat-box">
+                    <div class="label" style="color:var(--accent-orange)">FALLI TECNICI</div>
+                    <div class="val">${st.technicalFouls}</div>
+                    ${isCoach ? `
+                    <div class="btn-row" style="margin-top:6px">
+                      <button class="mini-btn btn-neutral" onclick="adjustCoachStat('${safeName}','technicalFouls',-1)">−</button>
+                      <button class="mini-btn btn-orange" onclick="adjustCoachStat('${safeName}','technicalFouls',1)">+</button>
+                    </div>` : ''}
+                  </div>
+                </div>
+              </div>`;
+          });
+          return html;
+        }
+
         if (selectedPlayerDetailNumber !== null) {
           // DETTAGLIO STATISTICHE PARTITA X PARTITA DELLA GIOCATRICE SELEZIONATA
           const p = DEFAULT_ROSTER.find(x => x.number === selectedPlayerDetailNumber);
@@ -1075,7 +1155,7 @@
           const avgReb = mySt.gp > 0 ? (mySt.reb / mySt.gp).toFixed(1) : "0.0";
           const avgFl = mySt.gp > 0 ? (mySt.fl / mySt.gp).toFixed(1) : "0.0";
 
-          mainHtml += `
+          mainHtml += renderCoachesSection() + `
             <div class="hero-card" style="cursor:pointer" onclick="selectedPlayerDetailNumber=${me.number};render()">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
                 <span style="font-size:11px;font-weight:900;color:#7dd3fc;letter-spacing:1px">LE TUE STATISTICHE / PARTITA</span>
@@ -1144,7 +1224,8 @@
               </div>`;
           });
         } else {
-          // COACH: Tutte le giocatrici con statistiche per partita (cliccabili per dettaglio partita x partita)
+          // COACH: Sezione Coach in cima + tutte le giocatrici con statistiche per partita
+          mainHtml += renderCoachesSection() + `<div class="section-kicker">ROSTER SQUADRA</div>`;
           DEFAULT_ROSTER.forEach(p => {
             const st = totalStatsForPlayer(p.number);
             const pct = st.ftA > 0 ? Math.round((st.ftM / st.ftA) * 100) : 0;
