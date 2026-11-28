@@ -82,6 +82,7 @@ struct RosterView: View {
                                 // MODALITÀ COACH: Tutte le giocatrici con statistiche per partita (medie / gara)
                                 ForEach(filteredPlayers) { player in
                                     let stats = dataStore.totalStats(forPlayerNumber: player.number)
+                                    let avgPts = stats.gamesPlayed > 0 ? String(format: "%.1f", Double(stats.points) / Double(stats.gamesPlayed)) : "0.0"
                                     let avgReb = stats.gamesPlayed > 0 ? String(format: "%.1f", Double(stats.rebounds) / Double(stats.gamesPlayed)) : "0.0"
                                     let avgFouls = stats.gamesPlayed > 0 ? String(format: "%.1f", Double(stats.fouls) / Double(stats.gamesPlayed)) : "0.0"
                                     let ftPct = stats.freeThrowsAttempted > 0 ? "\(Int(stats.ftPercentage.rounded()))%" : "0%"
@@ -118,7 +119,14 @@ struct RosterView: View {
                                                 }
                                             }
                                             
-                                            HStack(spacing: 10) {
+                                            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                                                LargeRosterStatBox(
+                                                    title: "PUNTI / G",
+                                                    value: avgPts,
+                                                    subtitle: "\(stats.points) tot",
+                                                    accent: .yellow
+                                                )
+                                                
                                                 LargeRosterStatBox(
                                                     title: "TIRI LIBERI",
                                                     value: ftPct,
@@ -185,6 +193,11 @@ struct PersonalHeroStatsCard: View {
     let player: Player
     let stats: LivePlayerStat
     
+    var avgPts: String {
+        guard stats.gamesPlayed > 0 else { return "0.0" }
+        return String(format: "%.1f", Double(stats.points) / Double(stats.gamesPlayed))
+    }
+    
     var avgReb: String {
         guard stats.gamesPlayed > 0 else { return "0.0" }
         return String(format: "%.1f", Double(stats.rebounds) / Double(stats.gamesPlayed))
@@ -232,7 +245,23 @@ struct PersonalHeroStatsCard: View {
                 Spacer()
             }
             
-            HStack(spacing: 10) {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                VStack(spacing: 4) {
+                    Text("PUNTI / G")
+                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .foregroundColor(.yellow)
+                    Text(avgPts)
+                        .font(.system(size: 24, weight: .black, design: .monospaced))
+                        .foregroundColor(.primary)
+                    Text("\(stats.points) totali")
+                        .font(.system(size: 10, weight: .semibold, design: .rounded))
+                        .foregroundColor(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .background(Color.primary.opacity(0.06))
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                
                 VStack(spacing: 4) {
                     Text("TIRI LIBERI")
                         .font(.system(size: 10, weight: .bold, design: .rounded))
@@ -245,7 +274,7 @@ struct PersonalHeroStatsCard: View {
                         .foregroundColor(.secondary)
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
+                .padding(.vertical, 12)
                 .background(Color.primary.opacity(0.06))
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 
@@ -261,7 +290,7 @@ struct PersonalHeroStatsCard: View {
                         .foregroundColor(.secondary)
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
+                .padding(.vertical, 12)
                 .background(Color.primary.opacity(0.06))
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
                 
@@ -277,7 +306,7 @@ struct PersonalHeroStatsCard: View {
                         .foregroundColor(.secondary)
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
+                .padding(.vertical, 12)
                 .background(Color.primary.opacity(0.06))
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             }
@@ -308,6 +337,11 @@ struct CompactTeammateRow: View {
     let player: Player
     let stats: LivePlayerStat
     
+    var avgPts: String {
+        guard stats.gamesPlayed > 0 else { return "0.0" }
+        return String(format: "%.1f", Double(stats.points) / Double(stats.gamesPlayed))
+    }
+    
     var avgReb: String {
         guard stats.gamesPlayed > 0 else { return "0.0" }
         return String(format: "%.1f", Double(stats.rebounds) / Double(stats.gamesPlayed))
@@ -319,42 +353,44 @@ struct CompactTeammateRow: View {
     }
     
     var body: some View {
-        HStack(spacing: 10) {
-            Text("\(player.number)")
-                .font(.system(size: 12, weight: .bold, design: .monospaced))
-                .frame(width: 30, height: 30)
-                .background(Color.primary.opacity(0.07))
-                .foregroundColor(.primary)
-                .clipShape(Circle())
-            
-            VStack(alignment: .leading, spacing: 1) {
-                Text(player.name)
-                    .font(.system(size: 14, weight: .semibold, design: .rounded))
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 10) {
+                Text("\(player.number)")
+                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                    .frame(width: 30, height: 30)
+                    .background(Color.primary.opacity(0.07))
                     .foregroundColor(.primary)
-                    .lineLimit(1)
-                Text("\(player.primaryRole) • \(stats.gamesPlayed) G")
-                    .font(.system(size: 10, design: .rounded))
-                    .foregroundColor(.secondary)
+                    .clipShape(Circle())
+                
+                VStack(alignment: .leading, spacing: 1) {
+                    Text(player.name)
+                        .font(.system(size: 15, weight: .semibold, design: .rounded))
+                        .foregroundColor(.primary)
+                    Text("\(player.primaryRole) • \(stats.gamesPlayed) G")
+                        .font(.system(size: 10, design: .rounded))
+                        .foregroundColor(.secondary)
+                }
+                
+                Spacer()
+                
+                Image(systemName: "chevron.right")
+                    .font(.system(size: 11, weight: .semibold))
+                    .foregroundColor(.secondary.opacity(0.6))
             }
             
-            Spacer()
-            
-            HStack(spacing: 5) {
+            HStack(spacing: 6) {
+                MinimalStatPill(label: "PTS", value: avgPts, accent: .yellow)
                 MinimalStatPill(label: "TL", value: stats.freeThrowsAttempted > 0 ? "\(Int(stats.ftPercentage.rounded()))%" : "0%", accent: .teal)
                 MinimalStatPill(label: "R/g", value: avgReb, accent: .blue)
                 MinimalStatPill(label: "F/g", value: avgFouls, accent: .orange)
             }
-            
-            Image(systemName: "chevron.right")
-                .font(.system(size: 11, weight: .semibold))
-                .foregroundColor(.secondary.opacity(0.6))
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 9)
+        .padding(.vertical, 10)
         .background(.ultraThinMaterial)
-        .clipShape(RoundedRectangle(cornerRadius: 13, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
         .overlay(
-            RoundedRectangle(cornerRadius: 13, style: .continuous)
+            RoundedRectangle(cornerRadius: 14, style: .continuous)
                 .stroke(Color.primary.opacity(0.06), lineWidth: 1)
         )
         .padding(.horizontal)
@@ -428,6 +464,11 @@ struct PlayerDetailView: View {
         max(1, stats.gamesPlayed)
     }
     
+    var pointsPerGame: String {
+        guard stats.gamesPlayed > 0 else { return "0.0" }
+        return String(format: "%.1f", Double(stats.points) / Double(gamesCount))
+    }
+    
     var reboundsPerGame: String {
         guard stats.gamesPlayed > 0 else { return "0.0" }
         return String(format: "%.1f", Double(stats.rebounds) / Double(gamesCount))
@@ -486,7 +527,14 @@ struct PlayerDetailView: View {
                             .foregroundColor(.secondary)
                             .tracking(0.8)
                         
-                        HStack(spacing: 10) {
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                            SummaryStatBox(
+                                title: "PUNTI / G",
+                                mainValue: pointsPerGame,
+                                subValue: "\(stats.points) totali",
+                                color: .yellow
+                            )
+                            
                             SummaryStatBox(
                                 title: "TIRI LIBERI",
                                 mainValue: stats.freeThrowsAttempted > 0 ? String(format: "%.0f%%", stats.ftPercentage) : "0%",
@@ -556,7 +604,12 @@ struct PlayerDetailView: View {
                                         }
                                     }
                                     
-                                    HStack(spacing: 8) {
+                                    HStack(spacing: 6) {
+                                        MinimalStatPill(
+                                            label: "PTS",
+                                            value: "\(item.stat.points)",
+                                            accent: .yellow
+                                        )
                                         MinimalStatPill(
                                             label: "TL",
                                             value: "\(item.stat.freeThrowsMade)/\(item.stat.freeThrowsAttempted)",

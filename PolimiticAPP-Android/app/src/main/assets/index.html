@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#04214c" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -12,13 +12,18 @@
   <title>PolimiticAPP</title>
   <style>
     :root {
-      --bg-grad-1: #04214c;
-      --bg-grad-2: #00295c;
-      --bg-grad-3: #0a3875;
-      --card-bg: rgba(255, 255, 255, 0.14);
-      --card-border: rgba(255, 255, 255, 0.16);
+      --bg-grad-1: #041d42;
+      --bg-grad-2: #012656;
+      --bg-grad-3: #0a3b7a;
+      --glass-bg: rgba(255, 255, 255, 0.11);
+      --glass-bg-strong: rgba(255, 255, 255, 0.16);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.30);
+      --card-bg: rgba(255, 255, 255, 0.11);
+      --card-border: rgba(255, 255, 255, 0.20);
       --text-primary: #ffffff;
       --text-secondary: rgba(255, 255, 255, 0.72);
+      --accent-yellow: #facc15;
       --accent-teal: #2dd4bf;
       --accent-blue: #60a5fa;
       --accent-orange: #fb923c;
@@ -26,13 +31,17 @@
       --accent-red: #ef4444;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html {
+      background: #041d42;
+    }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       color: var(--text-primary);
-      background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2), var(--bg-grad-3));
+      background: linear-gradient(145deg, var(--bg-grad-1), var(--bg-grad-2), var(--bg-grad-3));
+      background-attachment: fixed;
       min-height: 100vh;
-      padding-bottom: 84px;
+      padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
       overflow-x: hidden;
     }
     .polimi-bg-logo {
@@ -48,7 +57,7 @@
       opacity: 0.44;
       pointer-events: none;
       z-index: 0;
-      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+      box-shadow: 0 12px 36px rgba(0,0,0,0.35);
     }
     .app-container {
       position: relative;
@@ -60,11 +69,11 @@
       position: sticky;
       top: 0;
       z-index: 20;
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      background: rgba(3, 22, 52, 0.80);
-      border-bottom: 1px solid var(--card-border);
-      padding: 12px 14px;
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      background: rgba(4, 24, 56, 0.62);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 16px 12px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -72,39 +81,42 @@
     }
     header h1 {
       margin: 0;
-      font-size: 16px;
+      font-size: 17px;
       font-weight: 800;
-      letter-spacing: 0.2px;
+      letter-spacing: -0.2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .header-actions {
       display: flex;
-      gap: 6px;
+      gap: 7px;
       align-items: center;
     }
     .sync-btn, .logout-btn {
-      background: rgba(96, 165, 250, 0.22);
-      color: #93c5fd;
-      border: 1px solid rgba(96, 165, 250, 0.35);
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: var(--glass-highlight);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border-radius: 999px;
-      padding: 6px 11px;
+      padding: 6px 12px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
-    .logout-btn {
-      background: rgba(255, 255, 255, 0.12);
-      color: rgba(255, 255, 255, 0.88);
-      border-color: rgba(255, 255, 255, 0.2);
+    .sync-btn {
+      background: rgba(56, 189, 248, 0.22);
+      color: #bae6fd;
+      border-color: rgba(125, 211, 252, 0.36);
     }
     .pills-bar {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding: 10px 16px;
+      padding: 12px 16px 6px;
       scrollbar-width: none;
     }
     .pills-bar::-webkit-scrollbar { display: none; }
@@ -114,46 +126,51 @@
       border-radius: 999px;
       font-size: 13px;
       font-weight: 700;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-highlight);
       color: var(--text-primary);
       cursor: pointer;
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
     }
     .pill.active {
-      background: #ffffff;
+      background: rgba(255, 255, 255, 0.92);
       color: #041e42;
+      border-color: #ffffff;
     }
     .card {
-      margin: 10px 16px;
-      padding: 15px;
-      border-radius: 18px;
-      background: var(--card-bg);
-      border: 1px solid var(--card-border);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      margin: 11px 16px;
+      padding: 16px;
+      border-radius: 24px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-highlight), 0 8px 28px rgba(0, 0, 0, 0.22);
+      backdrop-filter: blur(26px) saturate(185%);
+      -webkit-backdrop-filter: blur(26px) saturate(185%);
     }
     .hero-card {
       margin: 14px 16px 12px;
       padding: 20px;
-      border-radius: 22px;
-      background: rgba(255, 255, 255, 0.19);
-      border: 1.5px solid rgba(56, 189, 248, 0.55);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+      border-radius: 28px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.09));
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.42), 0 14px 36px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(30px) saturate(190%);
+      -webkit-backdrop-filter: blur(30px) saturate(190%);
     }
     .compact-row {
-      margin: 7px 16px;
-      padding: 10px 13px;
-      border-radius: 13px;
-      background: rgba(255, 255, 255, 0.11);
-      border: 1px solid rgba(255, 255, 255, 0.13);
-      backdrop-filter: blur(14px);
+      margin: 8px 16px;
+      padding: 12px 14px;
+      border-radius: 20px;
+      background: var(--glass-bg);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: var(--glass-highlight), 0 4px 16px rgba(0, 0, 0, 0.16);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      flex-direction: column;
+      gap: 9px;
     }
     .player-header {
       display: flex;
@@ -194,8 +211,9 @@
     .foul-dot.on { background: var(--accent-orange); }
     .foul-dot.danger { background: var(--accent-red); }
     .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-    .stat-box { background: rgba(0, 0, 0, 0.22); border-radius: 14px; padding: 10px 8px; text-align: center; }
-    .stat-box.hero { padding: 14px 8px; background: rgba(0, 0, 0, 0.28); }
+    .stats-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .stat-box { background: rgba(0, 0, 0, 0.18); border: 1px solid rgba(255,255,255,0.10); border-radius: 16px; padding: 11px 8px; text-align: center; }
+    .stat-box.hero { padding: 13px 8px; background: rgba(0, 0, 0, 0.20); border: 1px solid rgba(255,255,255,0.14); }
     .stat-box .label { font-size: 10px; font-weight: 800; letter-spacing: 0.4px; }
     .stat-box .val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 21px; font-weight: 800; margin: 3px 0; }
     .stat-box.hero .val { font-size: 25px; }
@@ -249,31 +267,42 @@
     }
     .bottom-nav {
       position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
+      bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+      left: 16px;
+      right: 16px;
+      max-width: 528px;
+      margin: 0 auto;
       z-index: 30;
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      background: rgba(3, 19, 44, 0.90);
-      border-top: 1px solid var(--card-border);
+      backdrop-filter: blur(32px) saturate(200%);
+      -webkit-backdrop-filter: blur(32px) saturate(200%);
+      background: rgba(10, 32, 70, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 12px 32px rgba(0, 0, 0, 0.38);
+      border-radius: 999px;
       display: flex;
       justify-content: space-around;
-      padding: 8px 4px 12px;
+      padding: 6px 8px;
     }
     .nav-item {
       background: none;
       border: none;
-      color: var(--text-secondary);
-      font-size: 11px;
+      color: rgba(255, 255, 255, 0.70);
+      font-size: 10px;
       font-weight: 700;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 3px;
       cursor: pointer;
+      padding: 6px 12px;
+      border-radius: 999px;
+      transition: all 0.2s ease;
     }
-    .nav-item.active { color: #60a5fa; }
+    .nav-item.active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.18);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+    }
     .court-box {
       position: relative;
       width: 100%;
@@ -324,19 +353,19 @@
 
   <script>
     const DEFAULT_ROSTER = [
-      { id: "00000000-0000-0000-0000-000000000001", number: 1,  name: "Federica Compagnino", primaryRole: "Playmaker", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
-      { id: "00000000-0000-0000-0000-000000000003", number: 3,  name: "Eleonora Dossi", primaryRole: "Guardia", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
-      { id: "00000000-0000-0000-0000-000000000008", number: 8,  name: "Ottavia Maurigi", primaryRole: "Guardia", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
-      { id: "00000000-0000-0000-0000-000000000010", number: 10, name: "Elena Fadigato", primaryRole: "Playmaker", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
-      { id: "00000000-0000-0000-0000-000000000011", number: 11, name: "Margherita Prati", primaryRole: "Centro", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
-      { id: "00000000-0000-0000-0000-000000000014", number: 14, name: "Sara Orazzo", primaryRole: "Ala Grande", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
-      { id: "00000000-0000-0000-0000-000000000015", number: 15, name: "Chiara Fordiani", primaryRole: "Ala Grande", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
-      { id: "00000000-0000-0000-0000-000000000016", number: 16, name: "Ayla Van Den Bosch", primaryRole: "Ala Grande", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
-      { id: "00000000-0000-0000-0000-000000000018", number: 18, name: "Alice Caliò", primaryRole: "Centro", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
-      { id: "00000000-0000-0000-0000-000000000023", number: 23, name: "Vittoriana Papi", primaryRole: "Ala Piccola", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
-      { id: "00000000-0000-0000-0000-000000000024", number: 24, name: "Matilde De Grenet", primaryRole: "Playmaker", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
-      { id: "00000000-0000-0000-0000-000000000030", number: 30, name: "Sophia D'Ippolito", primaryRole: "Playmaker", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
-      { id: "00000000-0000-0000-0000-000000000031", number: 31, name: "Nicole Rinaldi", primaryRole: "Guardia", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 }
+      { id: "00000000-0000-0000-0000-000000000001", number: 1,  name: "Federica Compagnino", primaryRole: "Playmaker", points: 0, freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
+      { id: "00000000-0000-0000-0000-000000000003", number: 3,  name: "Eleonora Dossi", primaryRole: "Guardia", points: 0, freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
+      { id: "00000000-0000-0000-0000-000000000008", number: 8,  name: "Ottavia Maurigi", primaryRole: "Guardia", points: 0, freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
+      { id: "00000000-0000-0000-0000-000000000010", number: 10, name: "Elena Fadigato", primaryRole: "Playmaker", points: 0, freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
+      { id: "00000000-0000-0000-0000-000000000011", number: 11, name: "Margherita Prati", primaryRole: "Centro", points: 0, freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
+      { id: "00000000-0000-0000-0000-000000000014", number: 14, name: "Sara Orazzo", primaryRole: "Ala Grande", points: 0, freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
+      { id: "00000000-0000-0000-0000-000000000015", number: 15, name: "Chiara Fordiani", primaryRole: "Ala Grande", points: 0, freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
+      { id: "00000000-0000-0000-0000-000000000016", number: 16, name: "Ayla Van Den Bosch", primaryRole: "Ala Grande", points: 0, freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
+      { id: "00000000-0000-0000-0000-000000000018", number: 18, name: "Alice Caliò", primaryRole: "Centro", points: 0, freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
+      { id: "00000000-0000-0000-0000-000000000023", number: 23, name: "Vittoriana Papi", primaryRole: "Ala Piccola", points: 0, freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
+      { id: "00000000-0000-0000-0000-000000000024", number: 24, name: "Matilde De Grenet", primaryRole: "Playmaker", points: 0, freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
+      { id: "00000000-0000-0000-0000-000000000030", number: 30, name: "Sophia D'Ippolito", primaryRole: "Playmaker", points: 0, freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
+      { id: "00000000-0000-0000-0000-000000000031", number: 31, name: "Nicole Rinaldi", primaryRole: "Guardia", points: 0, freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 }
     ];
 
     function makeMatch(idSuffix, opponent, dateString, isHome, notes) {
@@ -368,6 +397,7 @@
         if (Array.isArray(m.playerStats)) {
           m.playerStats.forEach(p => {
             if (p.number === 45 && p.name === "Nicole Rinaldi") p.number = 31;
+            if (typeof p.points !== "number") p.points = 0;
           });
         }
         if (Array.isArray(m.convocateNumbers)) {
@@ -378,7 +408,7 @@
     }
 
     const AVAILABLE_COACHES = ["Carlo Simone", "Niccolò Casoli"];
-    const AUTO_CLOUD_URL = "https://kvdb.io/5hjRyHWhPaimZavN7PxR11/polimiticapp_v1";
+    const AUTO_CLOUD_URL = "https://api.restful-api.dev/objects/ff808181a09d98f701a221ca29707032";
     let matches = normalizeMatches(JSON.parse(localStorage.getItem("PoliMi_CalendarMatches_v6") || "null") || DEFAULT_MATCHES);
     let userRole = localStorage.getItem("PolimiticAPP_UserRole_v1") || null; // "coach" | "player" | null
     let selectedCoachName = localStorage.getItem("PolimiticAPP_SelectedCoachName_v1") || null;
@@ -574,7 +604,7 @@
         const res = await fetch(AUTO_CLOUD_URL, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(matches)
+          body: JSON.stringify({ name: "PolimiticAPP_v1", data: { matches: matches } })
         });
         if (res.ok) {
           hasPendingLocalPush = false;
@@ -590,17 +620,18 @@
           if (btn) btn.innerText = "⏳ ...";
         }
         const res = await fetch(AUTO_CLOUD_URL + "?t=" + Date.now(), { cache: "no-store" });
-        if (res.status === 404 && userRole === "coach") {
-          await pushToCloud();
-          return;
-        }
         if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data) && data.length > 0) {
-            matches = normalizeMatches(data);
+          const json = await res.json();
+          const arr = Array.isArray(json) ? json : (json && json.data && Array.isArray(json.data.matches) ? json.data.matches : []);
+          if (arr.length > 0) {
+            matches = normalizeMatches(arr);
             localStorage.setItem("PoliMi_CalendarMatches_v6", JSON.stringify(matches));
             render();
             if (showFlash) flashSyncButton("✓ Aggiornato");
+          } else if (userRole === "coach") {
+            await pushToCloud();
+          } else if (showFlash) {
+            flashSyncButton("✓ Aggiornato");
           }
         }
       } catch (e) {
@@ -624,29 +655,44 @@
     }
 
     function totalStatsForPlayer(num) {
-      let ftM = 0, ftX = 0, reb = 0, fl = 0, gp = 0;
+      let pts = 0, ftM = 0, ftX = 0, reb = 0, fl = 0, gp = 0;
       matches.forEach(m => {
         const p = m.playerStats.find(x => x.number === num);
         if (p) {
+          const pPts = p.points || 0;
+          pts += pPts;
           ftM += p.freeThrowsMade;
           ftX += p.freeThrowsMissed;
           reb += p.rebounds;
           fl  += p.fouls;
-          if (p.freeThrowsMade + p.freeThrowsMissed > 0 || p.rebounds > 0 || p.fouls > 0 || m.isCompleted) gp++;
+          if (pPts > 0 || p.freeThrowsMade + p.freeThrowsMissed > 0 || p.rebounds > 0 || p.fouls > 0 || m.isCompleted) gp++;
         }
       });
-      return { ftM, ftX, ftA: ftM + ftX, reb, fl, gp };
+      return { pts, ftM, ftX, ftA: ftM + ftX, reb, fl, gp };
     }
 
     function matchBreakdownForPlayer(num) {
       const result = [];
       matches.forEach(m => {
         const p = m.playerStats.find(x => x.number === num);
-        if (p && (p.freeThrowsMade + p.freeThrowsMissed > 0 || p.rebounds > 0 || p.fouls > 0 || m.isCompleted)) {
+        if (p && ((p.points || 0) > 0 || p.freeThrowsMade + p.freeThrowsMissed > 0 || p.rebounds > 0 || p.fouls > 0 || m.isCompleted)) {
           result.push({ match: m, stat: p });
         }
       });
       return result;
+    }
+
+    function setPlayerPoints(playerNumber, rawVal) {
+      if (userRole !== "coach") return;
+      const m = matches[selectedMatchIndex];
+      if (m.polimiScore !== null && m.opponentScore !== null) return;
+      const p = m.playerStats.find(x => x.number === playerNumber);
+      if (!p) return;
+      const val = Math.max(0, parseInt(rawVal, 10) || 0);
+      p.points = val;
+      localStorage.setItem("PoliMi_CalendarMatches_v6", JSON.stringify(matches));
+      hasPendingLocalPush = true;
+      pushToCloud();
     }
 
     function sendAiMessage(customText) {
@@ -875,6 +921,7 @@
           if (p) {
             const st = totalStatsForPlayer(p.number);
             const pct = st.ftA > 0 ? Math.round((st.ftM / st.ftA) * 100) : 0;
+            const avgPts = st.gp > 0 ? (st.pts / st.gp).toFixed(1) : "0.0";
             const avgReb = st.gp > 0 ? (st.reb / st.gp).toFixed(1) : "0.0";
             const avgFl = st.gp > 0 ? (st.fl / st.gp).toFixed(1) : "0.0";
             const breakdown = matchBreakdownForPlayer(p.number);
@@ -903,6 +950,7 @@
                       ${scorePill}
                     </div>
                     <div style="display:flex;gap:6px;flex-wrap:wrap">
+                      <span class="mini-pill" style="background:rgba(250,204,21,0.18);color:#fde047">${pst.points || 0} PTS</span>
                       <span class="mini-pill" style="background:rgba(45,212,191,0.18);color:#5eead4">${pst.freeThrowsMade}/${ftA} TL</span>
                       <span class="mini-pill" style="background:rgba(96,165,250,0.18);color:#93c5fd">${pst.rebounds} RIMB</span>
                       <span class="mini-pill" style="background:rgba(251,146,60,0.18);color:#fdba74">${pst.fouls} FALLI</span>
@@ -930,7 +978,12 @@
               </div>
               <div class="card">
                 <div style="font-size:11px;font-weight:800;letter-spacing:0.8px;color:var(--text-secondary);margin-bottom:10px">MEDIE A PARTITA & TOTALI</div>
-                <div class="stats-grid">
+                <div class="stats-grid-2">
+                  <div class="stat-box">
+                    <div class="label" style="color:var(--accent-yellow)">PUNTI / G</div>
+                    <div class="val">${avgPts}</div>
+                    <div class="sub">${st.pts} totali</div>
+                  </div>
                   <div class="stat-box">
                     <div class="label" style="color:var(--accent-teal)">TIRI LIBERI</div>
                     <div class="val">${pct}%</div>
@@ -954,18 +1007,19 @@
               </div>`;
           }
         } else if (!isCoach && selectedPlayerNumber) {
-          // GIOCATRICE: In grande le SUE medie/gara in alto, poi più piccole sotto le compagne (tutte cliccabili)
+          // GIOCATRICE: In grande le SUE medie/gara in alto, poi più piccole sotto le compagne (nomi completi, tutte cliccabili)
           const me = DEFAULT_ROSTER.find(x => x.number === selectedPlayerNumber) || DEFAULT_ROSTER[0];
           const mySt = totalStatsForPlayer(me.number);
           const myPct = mySt.ftA > 0 ? Math.round((mySt.ftM / mySt.ftA) * 100) : 0;
+          const avgPts = mySt.gp > 0 ? (mySt.pts / mySt.gp).toFixed(1) : "0.0";
           const avgReb = mySt.gp > 0 ? (mySt.reb / mySt.gp).toFixed(1) : "0.0";
           const avgFl = mySt.gp > 0 ? (mySt.fl / mySt.gp).toFixed(1) : "0.0";
 
           mainHtml += `
             <div class="hero-card" style="cursor:pointer" onclick="selectedPlayerDetailNumber=${me.number};render()">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
-                <span style="font-size:11px;font-weight:900;color:#38bdf8;letter-spacing:1px">LE TUE STATISTICHE / PARTITA</span>
-                <span class="badge" style="background:rgba(56,189,248,0.22);color:#7dd3fc">${mySt.gp} GARE GIOCATE</span>
+                <span style="font-size:11px;font-weight:900;color:#7dd3fc;letter-spacing:1px">LE TUE STATISTICHE / PARTITA</span>
+                <span class="badge" style="background:rgba(56,189,248,0.22);color:#bae6fd">${mySt.gp} GARE GIOCATE</span>
               </div>
               <div class="player-header" style="margin-bottom:16px">
                 ${renderPlayerBadge(me.number, "hero")}
@@ -974,7 +1028,12 @@
                   <p style="font-size:13px">${me.primaryRole}</p>
                 </div>
               </div>
-              <div class="stats-grid">
+              <div class="stats-grid-2">
+                <div class="stat-box hero">
+                  <div class="label" style="color:var(--accent-yellow)">PUNTI / G</div>
+                  <div class="val">${avgPts}</div>
+                  <div class="sub">${mySt.pts} totali</div>
+                </div>
                 <div class="stat-box hero">
                   <div class="label" style="color:var(--accent-teal)">TIRI LIBERI</div>
                   <div class="val">${myPct}%</div>
@@ -1001,22 +1060,26 @@
           DEFAULT_ROSTER.filter(p => p.number !== me.number).forEach(p => {
             const st = totalStatsForPlayer(p.number);
             const pct = st.ftA > 0 ? Math.round((st.ftM / st.ftA) * 100) : 0;
+            const pAvg = st.gp > 0 ? (st.pts / st.gp).toFixed(1) : "0.0";
             const rAvg = st.gp > 0 ? (st.reb / st.gp).toFixed(1) : "0.0";
             const fAvg = st.gp > 0 ? (st.fl / st.gp).toFixed(1) : "0.0";
             mainHtml += `
               <div class="compact-row" style="cursor:pointer" onclick="selectedPlayerDetailNumber=${p.number};render()">
-                <div style="display:flex;align-items:center;gap:9px;min-width:0">
-                  ${renderPlayerBadge(p.number, "small", false)}
-                  <div style="min-width:0">
-                    <div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</div>
-                    <div style="font-size:10px;color:var(--text-secondary)">${p.primaryRole} • ${st.gp} G</div>
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+                  <div style="display:flex;align-items:center;gap:10px;min-width:0">
+                    ${renderPlayerBadge(p.number, "small", false)}
+                    <div style="min-width:0">
+                      <div style="font-size:15px;font-weight:700">${p.name}</div>
+                      <div style="font-size:11px;color:var(--text-secondary)">${p.primaryRole} • ${st.gp} G</div>
+                    </div>
                   </div>
+                  <span style="color:var(--text-secondary);font-size:15px">›</span>
                 </div>
-                <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+                <div style="display:flex;gap:6px;flex-wrap:wrap">
+                  <span class="mini-pill" style="background:rgba(250,204,21,0.18);color:#fde047">${pAvg} PTS</span>
                   <span class="mini-pill" style="background:rgba(45,212,191,0.18);color:#5eead4">${pct}% TL</span>
                   <span class="mini-pill" style="background:rgba(96,165,250,0.18);color:#93c5fd">${rAvg} R/g</span>
                   <span class="mini-pill" style="background:rgba(251,146,60,0.18);color:#fdba74">${fAvg} F/g</span>
-                  <span style="color:var(--text-secondary);font-size:13px;margin-left:2px">›</span>
                 </div>
               </div>`;
           });
@@ -1025,6 +1088,7 @@
           DEFAULT_ROSTER.forEach(p => {
             const st = totalStatsForPlayer(p.number);
             const pct = st.ftA > 0 ? Math.round((st.ftM / st.ftA) * 100) : 0;
+            const avgPts = st.gp > 0 ? (st.pts / st.gp).toFixed(1) : "0.0";
             const avgReb = st.gp > 0 ? (st.reb / st.gp).toFixed(1) : "0.0";
             const avgFl = st.gp > 0 ? (st.fl / st.gp).toFixed(1) : "0.0";
             mainHtml += `
@@ -1040,7 +1104,12 @@
                     <span>›</span>
                   </div>
                 </div>
-                <div class="stats-grid">
+                <div class="stats-grid-2">
+                  <div class="stat-box">
+                    <div class="label" style="color:var(--accent-yellow)">PUNTI / G</div>
+                    <div class="val">${avgPts}</div>
+                    <div class="sub">${st.pts} tot</div>
+                  </div>
                   <div class="stat-box">
                     <div class="label" style="color:var(--accent-teal)">TIRI LIBERI</div>
                     <div class="val">${pct}%</div>
@@ -1143,6 +1212,12 @@
                   <p>${p.primaryRole}</p>
                 </div>
                 <div class="foul-dots">${dots}</div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;margin-bottom:10px;border-radius:14px;background:rgba(0,0,0,0.18);border:1px solid rgba(255,255,255,0.10)">
+                <span style="font-size:11px;font-weight:800;letter-spacing:0.6px;color:var(--accent-yellow)">PUNTI</span>
+                ${isLocked
+                  ? `<strong style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:18px">${p.points || 0} PTS</strong>`
+                  : `<input type="number" min="0" inputmode="numeric" value="${p.points || ''}" placeholder="0" onchange="setPlayerPoints(${p.number}, this.value)" style="width:74px;padding:6px 8px;border-radius:10px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.12);color:#fff;font-size:17px;font-weight:800;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-align:center" />`}
               </div>
               <div class="stats-grid">
                 <div class="stat-box">
@@ -1319,11 +1394,17 @@
             <button class="pill" onclick="sendAiMessage('Rimessa LATO')">Rimessa LATO</button>
           </div>
           <div style="padding-bottom:76px">${bubbles}</div>
-          <div style="position:fixed;bottom:64px;left:0;right:0;max-width:560px;margin:0 auto;padding:8px 14px;display:flex;gap:8px;background:rgba(3,19,44,0.85);backdrop-filter:blur(16px)">
-            <input id="ai-chat-input" type="text" class="input-field" style="margin:0;flex:1" placeholder="Chiedi dubbi su schemi o rimesse..." onkeydown="if(event.key==='Enter')sendAiMessage()" />
+          <div style="position:fixed;bottom:calc(82px + env(safe-area-inset-bottom, 0px));left:16px;right:16px;max-width:528px;margin:0 auto;padding:8px 10px;border-radius:999px;display:flex;gap:8px;background:rgba(10,32,70,0.68);border:1px solid rgba(255,255,255,0.22);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)">
+            <input id="ai-chat-input" type="text" class="input-field" style="margin:0;flex:1;border-radius:999px;padding:10px 14px" placeholder="Chiedi dubbi su schemi o rimesse..." onkeydown="if(event.key==='Enter')sendAiMessage()" />
             <button class="pill active" style="padding:0 16px" onclick="sendAiMessage()">Invia</button>
           </div>`;
       }
+
+      const icStats = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"/><path d="M12 20V4"/><path d="M6 20v-6"/></svg>`;
+      const icPlaybook = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8"/><path d="M3.6 15h16.8"/><path d="M12 3a14 14 0 0 0 0 18"/><path d="M12 3a14 14 0 0 1 0 18"/></svg>`;
+      const icLive = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 1.5"/><path d="M9 2h6"/></svg>`;
+      const icCal = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4"/><path d="M8 2v4"/><path d="M3 10h18"/></svg>`;
+      const icAi = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>`;
 
       root.innerHTML = `
         <header>
@@ -1335,11 +1416,11 @@
         </header>
         <main>${mainHtml}</main>
         <nav class="bottom-nav">
-          <button class="nav-item ${currentTab===0?'active':''}" onclick="switchTab(0)"><span>📊</span><span>${isCoach ? 'Roster' : 'Statistiche'}</span></button>
-          <button class="nav-item ${currentTab===1?'active':''}" onclick="switchTab(1)"><span>🏀</span><span>Playbook</span></button>
-          ${isCoach ? `<button class="nav-item ${currentTab===2?'active':''}" onclick="switchTab(2)"><span>⏱️</span><span>Partita Live</span></button>` : ''}
-          <button class="nav-item ${currentTab===3?'active':''}" onclick="switchTab(3)"><span>📅</span><span>Calendario</span></button>
-          ${!isCoach ? `<button class="nav-item ${currentTab===4?'active':''}" onclick="switchTab(4)"><span>🤖</span><span>Coach AI</span></button>` : ''}
+          <button class="nav-item ${currentTab===0?'active':''}" onclick="switchTab(0)">${icStats}<span>${isCoach ? 'Roster' : 'Statistiche'}</span></button>
+          <button class="nav-item ${currentTab===1?'active':''}" onclick="switchTab(1)">${icPlaybook}<span>Playbook</span></button>
+          ${isCoach ? `<button class="nav-item ${currentTab===2?'active':''}" onclick="switchTab(2)">${icLive}<span>Live</span></button>` : ''}
+          <button class="nav-item ${currentTab===3?'active':''}" onclick="switchTab(3)">${icCal}<span>Calendario</span></button>
+          ${!isCoach ? `<button class="nav-item ${currentTab===4?'active':''}" onclick="switchTab(4)">${icAi}<span>Coach AI</span></button>` : ''}
         </nav>`;
     }
 

@@ -79,6 +79,10 @@ struct PracticeView: View {
                                 LargeLivePlayerCard(
                                     player: player,
                                     isLocked: isMatchLocked,
+                                    onSetPoints: { pts in
+                                        guard !isMatchLocked else { return }
+                                        dataStore.setPointsInSelectedMatch(playerNumber: player.number, points: pts)
+                                    },
                                     onAdjustFTMade: { delta in
                                         guard !isMatchLocked else { return }
                                         dataStore.adjustStatInSelectedMatch(playerNumber: player.number, ftMadeDelta: delta)
@@ -482,11 +486,14 @@ struct PracticeView: View {
 struct LargeLivePlayerCard: View {
     let player: LivePlayerStat
     let isLocked: Bool
+    let onSetPoints: (Int) -> Void
     let onAdjustFTMade: (Int) -> Void
     let onAdjustFTMissed: (Int) -> Void
     let onAdjustRebound: (Int) -> Void
     let onAdjustFoul: (Int) -> Void
     let onOpenEditSheet: () -> Void
+    
+    @State private var pointsText: String = ""
     
     var foulDotColor: Color {
         if player.fouls >= 5 { return .red }
@@ -538,6 +545,51 @@ struct LargeLivePlayerCard: View {
                 }
             }
             .buttonStyle(.plain)
+            
+            // Riga PUNTI: numero diretto da inserire in partita live (sola lettura se bloccata)
+            HStack(spacing: 10) {
+                Text("PUNTI")
+                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                    .foregroundColor(.yellow)
+                    .tracking(0.6)
+                
+                Spacer()
+                
+                if isLocked {
+                    Text("\(player.points) PTS")
+                        .font(.system(size: 18, weight: .black, design: .monospaced))
+                        .foregroundColor(.primary)
+                } else {
+                    TextField("0", text: $pointsText)
+                        .keyboardType(.numberPad)
+                        .font(.system(size: 18, weight: .bold, design: .monospaced))
+                        .multilineTextAlignment(.center)
+                        .frame(width: 72, height: 34)
+                        .background(Color.primary.opacity(0.08))
+                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                        .onAppear {
+                            pointsText = player.points > 0 ? "\(player.points)" : ""
+                        }
+                        .onChange(of: player.points) {
+                            let expected = player.points > 0 ? "\(player.points)" : ""
+                            if pointsText != expected {
+                                pointsText = expected
+                            }
+                        }
+                        .onChange(of: pointsText) {
+                            let filtered = pointsText.filter { $0.isNumber }
+                            if filtered != pointsText { pointsText = filtered }
+                            let val = Int(filtered) ?? 0
+                            if val != player.points {
+                                onSetPoints(val)
+                            }
+                        }
+                }
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            .background(Color.primary.opacity(0.04))
+            .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
             
             // 3 Grandi Box Interattivi: TIRI LIBERI (Segnati & Sbagliati), RIMBALZI, FALLI
             HStack(spacing: 10) {

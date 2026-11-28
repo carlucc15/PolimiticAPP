@@ -130,23 +130,29 @@ public struct ChatMessage: Identifiable {
     public var timestamp: Date = Date()
 }
 
-// Statistiche Semplificate Giocatrice: Tiri Liberi (Segnati/Sbagliati), Rimbalzi e Falli
+// Statistiche Semplificate Giocatrice: Punti, Tiri Liberi (Segnati/Sbagliati), Rimbalzi e Falli
 public struct LivePlayerStat: Identifiable, Equatable, Codable {
     public var id: UUID
     public var number: Int
     public var name: String
     public var primaryRole: String
+    public var points: Int = 0
     public var freeThrowsMade: Int = 0
     public var freeThrowsMissed: Int = 0
     public var rebounds: Int = 0
     public var fouls: Int = 0
     public var gamesPlayed: Int = 0
     
+    enum CodingKeys: String, CodingKey {
+        case id, number, name, primaryRole, points, freeThrowsMade, freeThrowsMissed, rebounds, fouls, gamesPlayed
+    }
+    
     public init(
         id: UUID = UUID(),
         number: Int,
         name: String,
         primaryRole: String,
+        points: Int = 0,
         freeThrowsMade: Int = 0,
         freeThrowsMissed: Int = 0,
         rebounds: Int = 0,
@@ -157,11 +163,26 @@ public struct LivePlayerStat: Identifiable, Equatable, Codable {
         self.number = number
         self.name = name
         self.primaryRole = primaryRole
+        self.points = points
         self.freeThrowsMade = freeThrowsMade
         self.freeThrowsMissed = freeThrowsMissed
         self.rebounds = rebounds
         self.fouls = fouls
         self.gamesPlayed = gamesPlayed
+    }
+    
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        self.id = try c.decodeIfPresent(UUID.self, forKey: .id) ?? UUID()
+        self.number = try c.decode(Int.self, forKey: .number)
+        self.name = try c.decode(String.self, forKey: .name)
+        self.primaryRole = try c.decodeIfPresent(String.self, forKey: .primaryRole) ?? ""
+        self.points = try c.decodeIfPresent(Int.self, forKey: .points) ?? 0
+        self.freeThrowsMade = try c.decodeIfPresent(Int.self, forKey: .freeThrowsMade) ?? 0
+        self.freeThrowsMissed = try c.decodeIfPresent(Int.self, forKey: .freeThrowsMissed) ?? 0
+        self.rebounds = try c.decodeIfPresent(Int.self, forKey: .rebounds) ?? 0
+        self.fouls = try c.decodeIfPresent(Int.self, forKey: .fouls) ?? 0
+        self.gamesPlayed = try c.decodeIfPresent(Int.self, forKey: .gamesPlayed) ?? 0
     }
     
     public var freeThrowsAttempted: Int {
@@ -174,7 +195,7 @@ public struct LivePlayerStat: Identifiable, Equatable, Codable {
     }
     
     public var hasActiveActivity: Bool {
-        freeThrowsAttempted > 0 || rebounds > 0 || fouls > 0
+        points > 0 || freeThrowsAttempted > 0 || rebounds > 0 || fouls > 0
     }
     
     public var shortName: String {
@@ -278,8 +299,15 @@ public struct GameMatch: Identifiable, Codable, Equatable {
         self.opponentScore = try c.decodeIfPresent(Int.self, forKey: .opponentScore)
         self.isCompleted = try c.decodeIfPresent(Bool.self, forKey: .isCompleted) ?? false
         let sortedRoster = LivePlayerStat.defaultPoliMiRoster.sorted { $0.number < $1.number }
-        self.convocateNumbers = try c.decodeIfPresent([Int].self, forKey: .convocateNumbers) ?? sortedRoster.prefix(12).map { $0.number }
-        self.playerStats = try c.decodeIfPresent([LivePlayerStat].self, forKey: .playerStats) ?? sortedRoster
+        let decodedConvocate = try c.decodeIfPresent([Int].self, forKey: .convocateNumbers) ?? sortedRoster.prefix(12).map { $0.number }
+        self.convocateNumbers = decodedConvocate.map { $0 == 45 ? 31 : $0 }
+        var decodedStats = try c.decodeIfPresent([LivePlayerStat].self, forKey: .playerStats) ?? sortedRoster
+        for i in decodedStats.indices {
+            if decodedStats[i].number == 45 && decodedStats[i].name == "Nicole Rinaldi" {
+                decodedStats[i].number = 31
+            }
+        }
+        self.playerStats = decodedStats
     }
     
     public var hasFinalScore: Bool {
@@ -400,12 +428,21 @@ public struct GameMatch: Identifiable, Codable, Equatable {
     ]
 }
 
+private struct CloudSyncPayload: Codable {
+    var matches: [GameMatch]
+}
+
+private struct CloudSyncEnvelope: Codable {
+    var name: String
+    var data: CloudSyncPayload
+}
+
 // Store condiviso tra Calendario Partite, Partita Live e Roster Stagionale con Cloud Automatico
 public final class TeamDataStore: ObservableObject {
     public static let shared = TeamDataStore()
     
-    // Endpoint Cloud dedicato e preconfigurato per PolimiticAPP (iPhone <-> Android APK)
-    public static let defaultAutoCloudURL = "https://kvdb.io/5hjRyHWhPaimZavN7PxR11/polimiticapp_v1"
+    // Endpoint Cloud dedicato e verificato per PolimiticAPP (iPhone <-> Web / Android APK)
+    public static let defaultAutoCloudURL = "https://api.restful-api.dev/objects/ff808181a09d98f701a221ca29707032"
     
     @Published public var matches: [GameMatch] {
         didSet {
@@ -465,8 +502,9 @@ public final class TeamDataStore: ObservableObject {
     }
     
     public func pushToCloud(thenPull: Bool = false) {
+        let envelope = CloudSyncEnvelope(name: "PolimiticAPP_v1", data: CloudSyncPayload(matches: matches))
         guard let url = URL(string: Self.defaultAutoCloudURL),
-              let payload = try? JSONEncoder().encode(matches) else {
+              let payload = try? JSONEncoder().encode(envelope) else {
             isSyncing = false
             return
         }
@@ -503,24 +541,28 @@ public final class TeamDataStore: ObservableObject {
         URLSession.shared.dataTask(with: request) { data, response, error in
             DispatchQueue.main.async {
                 self.isSyncing = false
-                if let http = response as? HTTPURLResponse, http.statusCode == 404 {
-                    // Se il cloud è ancora vuoto al primo avvio assoluto, inizializzalo coi dati correnti
+                guard let data = data, error == nil else { return }
+                
+                var remoteMatches: [GameMatch]? = nil
+                if let envelope = try? JSONDecoder().decode(CloudSyncEnvelope.self, from: data) {
+                    remoteMatches = envelope.data.matches
+                } else if let direct = try? JSONDecoder().decode([GameMatch].self, from: data) {
+                    remoteMatches = direct
+                }
+                
+                if let remote = remoteMatches, !remote.isEmpty {
+                    self.isApplyingRemoteUpdate = true
+                    self.matches = remote
+                    if let currentID = self.selectedLiveMatchID,
+                       !remote.contains(where: { $0.id == currentID }) {
+                        self.selectedLiveMatchID = remote.first?.id
+                    }
+                    self.isApplyingRemoteUpdate = false
+                    self.showSyncedConfirmation()
+                } else if self.matches.contains(where: { $0.hasRecordedStats || !$0.comments.isEmpty }) || AuthManager.shared.isCoach {
+                    // Il cloud è ancora vuoto: carica subito i dati locali del Coach!
                     self.pushToCloud()
-                    return
                 }
-                guard let data = data, error == nil,
-                      let remoteMatches = try? JSONDecoder().decode([GameMatch].self, from: data),
-                      !remoteMatches.isEmpty else {
-                    return
-                }
-                self.isApplyingRemoteUpdate = true
-                self.matches = remoteMatches
-                if let currentID = self.selectedLiveMatchID,
-                   !remoteMatches.contains(where: { $0.id == currentID }) {
-                    self.selectedLiveMatchID = remoteMatches.first?.id
-                }
-                self.isApplyingRemoteUpdate = false
-                self.showSyncedConfirmation()
             }
         }.resume()
     }
@@ -546,6 +588,13 @@ public final class TeamDataStore: ObservableObject {
     public var currentLiveMatch: GameMatch? {
         guard let idx = currentLiveMatchIndex else { return nil }
         return matches[idx]
+    }
+    
+    // Aggiorna i punti segnati da una giocatrice nella partita selezionata
+    public func setPointsInSelectedMatch(playerNumber: Int, points: Int) {
+        guard let mIdx = currentLiveMatchIndex,
+              let pIdx = matches[mIdx].playerStats.firstIndex(where: { $0.number == playerNumber }) else { return }
+        matches[mIdx].playerStats[pIdx].points = max(0, points)
     }
     
     // Aggiorna una statistica (TL segnato, TL sbagliato, Rimbalzo, Fallo) nella partita selezionata
@@ -631,6 +680,7 @@ public final class TeamDataStore: ObservableObject {
         var seasonTotal = base
         for match in matches {
             if let pStat = match.playerStats.first(where: { $0.number == number }) {
+                seasonTotal.points += pStat.points
                 seasonTotal.freeThrowsMade += pStat.freeThrowsMade
                 seasonTotal.freeThrowsMissed += pStat.freeThrowsMissed
                 seasonTotal.rebounds += pStat.rebounds
