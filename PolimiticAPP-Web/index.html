@@ -701,8 +701,33 @@
       if (!hasPendingLocalPush && userRole) pullFromCloud(false);
     }, 10000);
 
+    const PLAYER_AVATARS = {
+      3: "avatars/player_3.jpg",   // Eleonora Dossi (Dolly)
+      11: "avatars/player_11.jpg", // Margherita Prati (Barbie)
+      14: "avatars/player_14.jpg", // Sara Orazzo (Po)
+      31: "avatars/player_31.jpg"  // Nicole Rinaldi (Sdentato)
+    };
+    const COACH_AVATARS = {
+      "Niccolò Casoli": "avatars/coach_niccolo.jpg" // Coach Carter
+    };
+
     function renderPlayerBadge(num, extraClass = "", showHash = true) {
+      const av = PLAYER_AVATARS[num];
+      if (av) {
+        return `<div class="num-circle ${extraClass}" style="padding:0;overflow:hidden;border:1.5px solid rgba(255,255,255,0.38)"><img src="${av}" alt="#${num}" style="width:100%;height:100%;object-fit:cover;display:block" /></div>`;
+      }
       return `<div class="num-circle ${extraClass}">${showHash ? '#' : ''}${num}</div>`;
+    }
+
+    function renderCoachBadge(cName, sizePx = 44) {
+      const av = COACH_AVATARS[cName];
+      const isCarlo = cName.toLowerCase().includes("carlo");
+      const accentColor = isCarlo ? "#7dd3fc" : "#fdba74";
+      const badgeBg = isCarlo ? "rgba(56,189,248,0.22)" : "rgba(251,146,60,0.22)";
+      if (av) {
+        return `<div class="num-circle" style="width:${sizePx}px;height:${sizePx}px;padding:0;overflow:hidden;border:1.5px solid ${accentColor}"><img src="${av}" alt="${cName}" style="width:100%;height:100%;object-fit:cover;display:block" /></div>`;
+      }
+      return `<div class="num-circle" style="width:${sizePx}px;height:${sizePx}px;font-size:${Math.round(sizePx*0.34)}px;background:${badgeBg};color:${accentColor}">${isCarlo ? 'CS' : 'NC'}</div>`;
     }
 
     function isForfeitWin(m) {
@@ -1034,7 +1059,7 @@
             html += `
               <div class="card" style="border-color:${isCarlo ? 'rgba(125,211,252,0.28)' : 'rgba(251,146,60,0.28)'}">
                 <div class="player-header" style="margin-bottom:10px">
-                  <div class="num-circle" style="width:44px;height:44px;font-size:15px;background:${badgeBg};color:${accentColor}">${initials}</div>
+                  ${renderCoachBadge(cName, 46)}
                   <div class="player-title">
                     <h3 style="font-size:17px">${cName}</h3>
                     <p style="color:${accentColor};font-weight:700">Coach</p>
@@ -1346,7 +1371,7 @@
           mainHtml += `
             <div class="card" style="border-color:${isCarlo ? 'rgba(125,211,252,0.28)' : 'rgba(251,146,60,0.28)'}">
               <div class="player-header" style="margin-bottom:10px">
-                <div class="num-circle" style="width:44px;height:44px;font-size:15px;background:${isCarlo ? 'rgba(56,189,248,0.22)' : 'rgba(251,146,60,0.22)'};color:${isCarlo ? '#7dd3fc' : '#fdba74'}">${isCarlo ? 'CS' : 'NC'}</div>
+                ${renderCoachBadge(c.name, 46)}
                 <div class="player-title">
                   <h3 style="font-size:17px">${c.name}</h3>
                   <p style="color:${isCarlo ? '#7dd3fc' : '#fdba74'};font-weight:700">Coach</p>
@@ -1534,7 +1559,7 @@
               editorCards += `
                 <div class="card" style="border-color:${isCarlo ? 'rgba(125,211,252,0.28)' : 'rgba(251,146,60,0.28)'}">
                   <div class="player-header" style="margin-bottom:10px">
-                    <div class="num-circle" style="width:40px;height:40px;font-size:14px;background:${isCarlo ? 'rgba(56,189,248,0.22)' : 'rgba(251,146,60,0.22)'};color:${isCarlo ? '#7dd3fc' : '#fdba74'}">${isCarlo ? 'CS' : 'NC'}</div>
+                    ${renderCoachBadge(c.name, 42)}
                     <div class="player-title">
                       <h3 style="font-size:16px">${c.name}</h3>
                       <p style="color:${isCarlo ? '#7dd3fc' : '#fdba74'};font-weight:700">Coach</p>

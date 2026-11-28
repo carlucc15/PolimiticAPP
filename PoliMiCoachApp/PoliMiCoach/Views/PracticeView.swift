@@ -514,12 +514,7 @@ struct LiveCoachCard: View {
     var body: some View {
         VStack(spacing: 10) {
             HStack(spacing: 12) {
-                Text(isCarlo ? "CS" : "NC")
-                    .font(.system(size: 16, weight: .black, design: .monospaced))
-                    .frame(width: 44, height: 44)
-                    .background((isCarlo ? Color.blue : Color.orange).opacity(0.25))
-                    .foregroundColor(isCarlo ? .cyan : .orange)
-                    .clipShape(Circle())
+                CoachAvatarBadge(name: coach.name, size: 46)
                 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(coach.name)
@@ -643,15 +638,10 @@ struct LargeLivePlayerCard: View {
     
     var body: some View {
         VStack(spacing: 12) {
-            // Riga Superiore Grande: Numero + Nome Completo + Ruolo + 5 Pallini Falli
+            // Riga Superiore Grande: Avatar/Numero + Nome Completo + Ruolo + 5 Pallini Falli
             Button(action: onOpenEditSheet) {
                 HStack(spacing: 12) {
-                    Text("#\(player.number)")
-                        .font(.system(size: 18, weight: .bold, design: .monospaced))
-                        .frame(width: 48, height: 48)
-                        .background(Color.primary.opacity(0.08))
-                        .foregroundColor(.primary)
-                        .clipShape(Circle())
+                    PlayerAvatarBadge(number: player.number, size: 48)
                     
                     VStack(alignment: .leading, spacing: 3) {
                         Text(player.name)

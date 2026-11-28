@@ -93,12 +93,7 @@ struct RosterView: View {
                                     NavigationLink(destination: PlayerDetailView(player: player)) {
                                         VStack(spacing: 12) {
                                             HStack(spacing: 14) {
-                                                Text("#\(player.number)")
-                                                    .font(.system(size: 18, weight: .bold, design: .monospaced))
-                                                    .frame(width: 50, height: 50)
-                                                    .background(Color.primary.opacity(0.08))
-                                                    .foregroundColor(.primary)
-                                                    .clipShape(Circle())
+                                                PlayerAvatarBadge(number: player.number, size: 50)
                                                 
                                                 VStack(alignment: .leading, spacing: 3) {
                                                     Text(player.name)
@@ -216,12 +211,7 @@ struct CoachesRosterSection: View {
                 
                 VStack(spacing: 10) {
                     HStack(spacing: 12) {
-                        Text(isCarlo ? "CS" : "NC")
-                            .font(.system(size: 16, weight: .black, design: .monospaced))
-                            .frame(width: 44, height: 44)
-                            .background((isCarlo ? Color.blue : Color.orange).opacity(0.25))
-                            .foregroundColor(isCarlo ? .cyan : .orange)
-                            .clipShape(Circle())
+                        CoachAvatarBadge(name: name, size: 46)
                         
                         VStack(alignment: .leading, spacing: 2) {
                             Text(name)
@@ -304,13 +294,7 @@ struct PersonalHeroStatsCard: View {
             }
             
             HStack(spacing: 16) {
-                Text("#\(player.number)")
-                    .font(.system(size: 26, weight: .black, design: .monospaced))
-                    .frame(width: 68, height: 68)
-                    .background(Color.blue.gradient)
-                    .foregroundColor(.white)
-                    .clipShape(Circle())
-                    .shadow(color: .blue.opacity(0.35), radius: 8)
+                PlayerAvatarBadge(number: player.number, size: 68, isHero: true)
                 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(player.name)
@@ -433,12 +417,7 @@ struct CompactTeammateRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
-                Text("\(player.number)")
-                    .font(.system(size: 12, weight: .bold, design: .monospaced))
-                    .frame(width: 30, height: 30)
-                    .background(Color.primary.opacity(0.07))
-                    .foregroundColor(.primary)
-                    .clipShape(Circle())
+                PlayerAvatarBadge(number: player.number, size: 34, showHash: false)
                 
                 VStack(alignment: .leading, spacing: 1) {
                     Text(player.name)
@@ -565,11 +544,7 @@ struct PlayerDetailView: View {
                 VStack(spacing: 16) {
                     // Header Grande Giocatrice
                     HStack(spacing: 16) {
-                        Text("#\(player.number)")
-                            .font(.system(size: 24, weight: .bold, design: .monospaced))
-                            .frame(width: 64, height: 64)
-                            .background(Color.primary.opacity(0.08))
-                            .clipShape(Circle())
+                        PlayerAvatarBadge(number: player.number, size: 64, isHero: true)
                         
                         VStack(alignment: .leading, spacing: 4) {
                             Text(player.name)

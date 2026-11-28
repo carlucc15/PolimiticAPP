@@ -824,6 +824,97 @@ public final class TeamDataStore: ObservableObject {
     }
 }
 
+// MARK: - Avatar Personalizzati Giocatrici & Coach
+public struct PlayerAvatarBadge: View {
+    public let number: Int
+    public let size: CGFloat
+    public var showHash: Bool = true
+    public var isHero: Bool = false
+    
+    public init(number: Int, size: CGFloat, showHash: Bool = true, isHero: Bool = false) {
+        self.number = number
+        self.size = size
+        self.showHash = showHash
+        self.isHero = isHero
+    }
+    
+    public static func assetName(forPlayerNumber number: Int) -> String? {
+        switch number {
+        case 3: return "Avatar_3"     // Eleonora Dossi (Dolly)
+        case 11: return "Avatar_11"   // Margherita Prati (Barbie)
+        case 14: return "Avatar_14"   // Sara Orazzo (Po)
+        case 31: return "Avatar_31"   // Nicole Rinaldi (Sdentato)
+        default: return nil
+        }
+    }
+    
+    public var body: some View {
+        if let asset = Self.assetName(forPlayerNumber: number) {
+            Image(asset)
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+                .frame(width: size, height: size)
+                .clipShape(Circle())
+                .overlay(
+                    Circle()
+                        .stroke(Color.white.opacity(isHero ? 0.55 : 0.30), lineWidth: isHero ? 2 : 1.2)
+                )
+                .shadow(color: isHero ? .blue.opacity(0.35) : .black.opacity(0.22), radius: isHero ? 8 : 4)
+        } else {
+            Text(showHash ? "#\(number)" : "\(number)")
+                .font(.system(size: isHero ? 26 : (size <= 34 ? 12 : 18), weight: isHero ? .black : .bold, design: .monospaced))
+                .frame(width: size, height: size)
+                .background(isHero ? AnyShapeStyle(Color.blue.gradient) : AnyShapeStyle(Color.primary.opacity(0.08)))
+                .foregroundColor(isHero ? .white : .primary)
+                .clipShape(Circle())
+                .shadow(color: isHero ? .blue.opacity(0.35) : .clear, radius: isHero ? 8 : 0)
+        }
+    }
+}
+
+public struct CoachAvatarBadge: View {
+    public let name: String
+    public let size: CGFloat
+    
+    public init(name: String, size: CGFloat = 44) {
+        self.name = name
+        self.size = size
+    }
+    
+    var isCarlo: Bool {
+        name.lowercased().contains("carlo")
+    }
+    
+    var avatarAsset: String? {
+        if name.lowercased().contains("niccol") {
+            return "Avatar_niccolo" // Niccolò Casoli (Coach Carter)
+        }
+        return nil
+    }
+    
+    public var body: some View {
+        if let asset = avatarAsset {
+            Image(asset)
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+                .frame(width: size, height: size)
+                .clipShape(Circle())
+                .overlay(
+                    Circle()
+                        .stroke((isCarlo ? Color.cyan : Color.orange).opacity(0.55), lineWidth: 1.5)
+                )
+                .shadow(color: .black.opacity(0.25), radius: 4)
+        } else {
+            Text(isCarlo ? "CS" : "NC")
+                .font(.system(size: size * 0.36, weight: .black, design: .monospaced))
+                .frame(width: size, height: size)
+                .background((isCarlo ? Color.blue : Color.orange).opacity(0.25))
+                .foregroundColor(isCarlo ? .cyan : .orange)
+                .clipShape(Circle())
+        }
+    }
+}
+
 // MARK: - Pulsante Sync Istantaneo a 1 Tocco (Nessuna configurazione richiesta)
 public struct OneTapSyncButton: View {
     @ObservedObject private var dataStore = TeamDataStore.shared
