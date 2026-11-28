@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#04214c" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PolimiticAPP" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="AppIcon.jpg" />
+  <title>PolimiticAPP</title>
+  <style>
+    :root {
+      --bg-grad-1: #04214c;
+      --bg-grad-2: #00295c;
+      --bg-grad-3: #0a3875;
+      --card-bg: rgba(255, 255, 255, 0.14);
+      --card-border: rgba(255, 255, 255, 0.16);
+      --text-primary: #ffffff;
+      --text-secondary: rgba(255, 255, 255, 0.72);
+      --accent-teal: #2dd4bf;
+      --accent-blue: #60a5fa;
+      --accent-orange: #fb923c;
+      --accent-green: #22c55e;
+      --accent-red: #ef4444;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text-primary);
+      background: linear-gradient(135deg, var(--bg-grad-1), var(--bg-grad-2), var(--bg-grad-3));
+      min-height: 100vh;
+      padding-bottom: 84px;
+      overflow-x: hidden;
+    }
+    .polimi-bg-logo {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 84vw;
+      max-width: 380px;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: url('TeamLogo.jpg') center/cover no-repeat;
+      opacity: 0.44;
+      pointer-events: none;
+      z-index: 0;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.35);
+    }
+    .app-container {
+      position: relative;
+      z-index: 1;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      background: rgba(3, 22, 52, 0.80);
+      border-bottom: 1px solid var(--card-border);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-actions {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .sync-btn, .logout-btn {
+      background: rgba(96, 165, 250, 0.22);
+      color: #93c5fd;
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .logout-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: rgba(255, 255, 255, 0.88);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .pills-bar {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 16px;
+      scrollbar-width: none;
+    }
+    .pills-bar::-webkit-scrollbar { display: none; }
+    .pill {
+      white-space: nowrap;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text-primary);
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+    }
+    .pill.active {
+      background: #ffffff;
+      color: #041e42;
+    }
+    .card {
+      margin: 10px 16px;
+      padding: 15px;
+      border-radius: 18px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+    .hero-card {
+      margin: 14px 16px 12px;
+      padding: 20px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.19);
+      border: 1.5px solid rgba(56, 189, 248, 0.55);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+    .compact-row {
+      margin: 7px 16px;
+      padding: 10px 13px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .player-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .num-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 800;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+    .num-circle.hero {
+      width: 66px;
+      height: 66px;
+      font-size: 24px;
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      box-shadow: 0 4px 14px rgba(37,99,235,0.45);
+    }
+    .num-circle.small {
+      width: 32px;
+      height: 32px;
+      font-size: 12px;
+    }
+    .player-title { flex: 1; min-width: 0; }
+    .player-title h3 { margin: 0; font-size: 18px; font-weight: 800; }
+    .player-title p { margin: 2px 0 0; font-size: 12px; color: var(--text-secondary); }
+    .foul-dots { display: flex; gap: 4px; }
+    .foul-dot { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.2); }
+    .foul-dot.on { background: var(--accent-orange); }
+    .foul-dot.danger { background: var(--accent-red); }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .stat-box { background: rgba(0, 0, 0, 0.22); border-radius: 14px; padding: 10px 8px; text-align: center; }
+    .stat-box.hero { padding: 14px 8px; background: rgba(0, 0, 0, 0.28); }
+    .stat-box .label { font-size: 10px; font-weight: 800; letter-spacing: 0.4px; }
+    .stat-box .val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 21px; font-weight: 800; margin: 3px 0; }
+    .stat-box.hero .val { font-size: 25px; }
+    .stat-box .sub { font-size: 10px; color: var(--text-secondary); margin-bottom: 4px; }
+    .btn-row { display: flex; gap: 5px; }
+    .mini-btn {
+      flex: 1;
+      border: none;
+      border-radius: 999px;
+      padding: 7px 0;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      color: #fff;
+    }
+    .btn-green { background: rgba(34, 197, 94, 0.28); color: #4ade80; }
+    .btn-orange { background: rgba(251, 146, 60, 0.28); color: #fdba74; }
+    .btn-blue { background: rgba(96, 165, 250, 0.28); color: #93c5fd; }
+    .btn-neutral { background: rgba(255, 255, 255, 0.14); color: #fff; }
+    .primary-btn {
+      width: calc(100% - 32px);
+      margin: 12px 16px;
+      padding: 14px;
+      border: none;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #041e42;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
+    .badge-win { background: rgba(34, 197, 94, 0.24); color: #4ade80; }
+    .badge-loss { background: rgba(239, 68, 68, 0.24); color: #f87171; }
+    .mini-pill {
+      padding: 4px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .input-field, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: rgba(0, 0, 0, 0.30);
+      color: #fff;
+      font-size: 15px;
+      margin-top: 6px;
+    }
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: rgba(3, 19, 44, 0.90);
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 4px 12px;
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .nav-item.active { color: #60a5fa; }
+    .court-box {
+      position: relative;
+      width: 100%;
+      height: 255px;
+      background: #fff url('FIBACourt.png') center/cover no-repeat;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid rgba(0,0,0,0.8);
+    }
+    .token {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      margin-left: -15px;
+      margin-top: -15px;
+      border-radius: 50%;
+      background: #dc2626;
+      border: 2.5px solid #fff;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+      transition: all 0.55s ease;
+    }
+    .token.ball { box-shadow: 0 0 0 3px #f97316, 0 2px 6px rgba(0,0,0,0.5); }
+    .section-kicker {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.9px;
+      color: rgba(255,255,255,0.78);
+      margin: 14px 18px 6px;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .welcome-anim {
+      animation: fadeSlideUp 0.5s ease-out both;
+    }
+  </style>
+</head>
+<body>
+  <div class="polimi-bg-logo" id="bg-logo"></div>
+  <div class="app-container" id="app-root"></div>
+
+  <script>
+    const DEFAULT_ROSTER = [
+      { id: "00000000-0000-0000-0000-000000000001", number: 1,  name: "Federica Compagnino", primaryRole: "Playmaker", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
+      { id: "00000000-0000-0000-0000-000000000003", number: 3,  name: "Eleonora Dossi", primaryRole: "Guardia", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
+      { id: "00000000-0000-0000-0000-000000000008", number: 8,  name: "Ottavia Maurigi", primaryRole: "Guardia", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
+      { id: "00000000-0000-0000-0000-000000000010", number: 10, name: "Elena Fadigato", primaryRole: "Playmaker", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
+      { id: "00000000-0000-0000-0000-000000000011", number: 11, name: "Margherita Prati", primaryRole: "Centro", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
+      { id: "00000000-0000-0000-0000-000000000014", number: 14, name: "Sara Orazzo", primaryRole: "Ala Grande", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
+      { id: "00000000-0000-0000-0000-000000000015", number: 15, name: "Chiara Fordiani", primaryRole: "Ala Grande", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
+      { id: "00000000-0000-0000-0000-000000000016", number: 16, name: "Ayla Van Den Bosch", primaryRole: "Ala Grande", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
+      { id: "00000000-0000-0000-0000-000000000018", number: 18, name: "Alice Caliò", primaryRole: "Centro", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
+      { id: "00000000-0000-0000-0000-000000000023", number: 23, name: "Vittoriana Papi", primaryRole: "Ala Piccola", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
+      { id: "00000000-0000-0000-0000-000000000024", number: 24, name: "Matilde De Grenet", primaryRole: "Playmaker", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
+      { id: "00000000-0000-0000-0000-000000000030", number: 30, name: "Sophia D'Ippolito", primaryRole: "Playmaker", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 },
+      { id: "00000000-0000-0000-0000-000000000031", number: 31, name: "Nicole Rinaldi", primaryRole: "Guardia", freeThrowsMade: 0, freeThrowsMissed: 0, rebounds: 0, fouls: 0, gamesPlayed: 0 }
+    ];
+
+    function makeMatch(idSuffix, opponent, dateString, isHome, notes) {
+      return {
+        id: "10000000-0000-0000-0000-" + idSuffix,
+        opponent, dateString, isHome, notes,
+        matchNotes: "", comments: [], polimiScore: null, opponentScore: null, isCompleted: false,
+        convocateNumbers: [1,3,8,10,11,14,15,16,18,23,24,30],
+        playerStats: JSON.parse(JSON.stringify(DEFAULT_ROSTER))
+      };
+    }
+
+    const DEFAULT_MATCHES = [
+      makeMatch("000000000001", "Humanitas",    "23/11/2026 • 21:30", true,  "C.S. Crespi - Via Carlo Valvassori Peroni, 48, Milano"),
+      makeMatch("000000000002", "Bicocca",      "27/01/2027 • 18:30", false, "PalaBicocca - Edificio U26, Via Raffaello Giolli, 7, Milano"),
+      makeMatch("000000000003", "Cattolica",    "01/02/2027 • 19:30", true,  "C.S. Crespi - Via Carlo Valvassori Peroni, 48, Milano"),
+      makeMatch("000000000004", "San Raffaele", "11/02/2027 • 19:30", false, "C.S. Crespi - Via Carlo Valvassori Peroni, 48, Milano"),
+      makeMatch("000000000005", "Bicocca",      "22/02/2027 • 19:30", true,  "C.S. Crespi - Via Carlo Valvassori Peroni, 48, Milano"),
+      makeMatch("000000000006", "IULM",         "04/03/2027 • 21:15", false, "Pala Barona, Via Ettore Ponti 13, Milano"),
+      makeMatch("000000000007", "La Statale",   "09/03/2027 • 19:30", true,  "C.S. Crespi - Via Carlo Valvassori Peroni, 48, Milano"),
+      makeMatch("000000000008", "Humanitas",    "01/04/2027 • 21:30", false, "Palazzetto Viaquarterio, Via Viaquarterio 1, Pieve Emanuele"),
+      makeMatch("000000000009", "San Raffaele", "12/04/2027 • 21:30", true,  "C.S. Crespi - Via Carlo Valvassori Peroni, 48, Milano"),
+      makeMatch("000000000010", "Cattolica",    "19/04/2027 • 18:45", false, "C.S. Rino Fenaroli, Viale Giovanni Suzzani 279, Milano")
+    ];
+
+    function normalizeMatches(arr) {
+      if (!Array.isArray(arr)) return arr;
+      arr.forEach(m => {
+        if (Array.isArray(m.playerStats)) {
+          m.playerStats.forEach(p => {
+            if (p.number === 45 && p.name === "Nicole Rinaldi") p.number = 31;
+          });
+        }
+        if (Array.isArray(m.convocateNumbers)) {
+          m.convocateNumbers = m.convocateNumbers.map(n => n === 45 ? 31 : n);
+        }
+      });
+      return arr;
+    }
+
+    const AVAILABLE_COACHES = ["Carlo Simone", "Niccolò Casoli"];
+    const AUTO_CLOUD_URL = "https://kvdb.io/5hjRyHWhPaimZavN7PxR11/polimiticapp_v1";
+    let matches = normalizeMatches(JSON.parse(localStorage.getItem("PoliMi_CalendarMatches_v6") || "null") || DEFAULT_MATCHES);
+    let userRole = localStorage.getItem("PolimiticAPP_UserRole_v1") || null; // "coach" | "player" | null
+    let selectedCoachName = localStorage.getItem("PolimiticAPP_SelectedCoachName_v1") || null;
+    let selectedPlayerNumber = localStorage.getItem("PolimiticAPP_SelectedPlayerNumber_v1")
+      ? parseInt(localStorage.getItem("PolimiticAPP_SelectedPlayerNumber_v1"), 10)
+      : null;
+    let hasCompletedOnboarding = localStorage.getItem("PolimiticAPP_HasCompletedOnboarding_v1") === "true";
+
+    let selectedMatchIndex = 0;
+    let currentTab = 0; // 0: Statistiche/Roster, 1: Playbook, 2: Partita Live (solo Coach), 3: Calendario
+    let showingCompiler = false;
+    let selectedCalendarDetailIndex = null;
+    let selectedPlayerDetailNumber = null;
+    let loginError = false;
+    let hasPendingLocalPush = false;
+    let aiMessages = [
+      { isUser: false, text: "Ciao Polimitica! Sono il tuo Coach AI. Hai dubbi sui nostri schemi (BASSE, TRANSI) o sulle rimesse (TINTA, LATO)? Scrivimi qui sotto!" }
+    ];
+
+    const PLAYBOOK = {
+      BASSE: [
+        { title: "Setup a Rombo", desc: "1 in punta, 2 sotto al ferro, 3 in lunetta, 5 tacca SX, 4 tacca DX.", p: [[50,78],[50,16],[50,44],[65,28],[35,28]], ball: 0 },
+        { title: "Fase 1: Uscite Opposte", desc: "5 blocca per 2 in ala SX, 4 blocca per 3 in ala DX. 1 passa a 2.", p: [[48,74],[18,52],[82,52],[65,28],[35,28]], ball: 1 },
+        { title: "Fase 2: Cross-Screen 5 per 4", desc: "5 blocca per 4 che taglia in post basso sotto a 2.", p: [[50,58],[18,52],[82,52],[30,20],[38,26]], ball: 1 },
+        { title: "Fase 3: Down-Screen 1 per 5", desc: "1 blocca per 5 che risale in punta e riceve da 2.", p: [[48,48],[18,52],[82,52],[30,20],[50,76]], ball: 4 },
+        { title: "Fase 4: 3 blocca per 1", desc: "1 va in angolo e risale su blocco di 3. 5 passa a 1. 4 si spazia.", p: [[80,54],[18,52],[84,32],[14,16],[50,76]], ball: 0 },
+        { title: "Fase 5: Pick & Roll 5-1", desc: "5 scende e gioca PnR con 1 in ala DX con 4 spaziata in angolo.", p: [[68,44],[24,70],[88,28],[12,15],[52,22]], ball: 0 }
+      ],
+      TRANSI: [
+        { title: "Triangolo Lato Forte", desc: "1 ala DX, 3 angolo, 5 post basso. 4 rimorchio in punta.", p: [[78,54],[20,54],[88,15],[50,78],[65,28]], ball: 0 },
+        { title: "Fase 1: Alto-Basso 4-5", desc: "1 passa a 4 in punta che guarda subito 5 sotto.", p: [[78,54],[20,54],[88,15],[50,76],[65,24]], ball: 3 },
+        { title: "Fase 2: Hand-Off 4 per 2", desc: "4 consegna a 2 in ala SX.", p: [[78,50],[24,54],[88,15],[32,56],[65,26]], ball: 1 },
+        { title: "Fase 3: PnR & Flash di 5", desc: "2 gioca PnR con 4, 5 sale al gomito.", p: [[85,20],[35,42],[78,52],[42,22],[55,44]], ball: 1 },
+        { title: "Fase 4: Reset Triangolo", desc: "5 scarica a 3 in ala DX per continuità.", p: [[88,15],[20,54],[78,54],[50,78],[65,28]], ball: 2 }
+      ],
+      TINTA: [
+        { title: "Setup Rimessa Fondo (BLOB)", desc: "1 da fondo SX, 3 in lunetta, 4 e 5 a sinistra, 2 angolo DX.", p: [[34,6],[90,14],[50,44],[34,24],[34,33]], ball: 0 },
+        { title: "Fase 1: Stagger 5-4 per 3", desc: "5 e 4 portano doppio blocco per 3 in ala bassa SX. 5 si apre in lunetta.", p: [[34,6],[90,14],[20,18],[40,26],[50,44]], ball: 0 },
+        { title: "Fase 2: Taglio di 5 al ferro", desc: "5 taglia dalla lunetta al ferro. 1 passa a 3 in ala bassa SX.", p: [[34,6],[90,14],[20,18],[40,26],[57,16]], ball: 2 },
+        { title: "Fase 3: Blocco di 4 per 1", desc: "4 blocca per 1 che risale fino in punta e riceve da 3.", p: [[47,74],[90,14],[20,18],[38,24],[57,16]], ball: 0 },
+        { title: "Fase 5: Riconfigurazione a Rombo", desc: "3 sotto il ferro, 2 in lunetta, 4 e 5 sulle tacche (BASSE).", p: [[47,74],[50,42],[50,14],[35,26],[65,26]], ball: 0 }
+      ],
+      LATO: [
+        { title: "Setup Rimessa Laterale DX", desc: "3 sulla linea laterale DX, 1 post basso DX, 4 e 5 ai gomiti, 2 ala bassa SX.", p: [[66,16],[20,16],[95,48],[66,42],[34,42]], ball: 2 },
+        { title: "Fase 1: Down-Screen 4 per 1", desc: "4 blocca per 1 che esce nello slot DX e riceve da 3.", p: [[67,64],[20,16],[95,48],[66,26],[34,42]], ball: 0 },
+        { title: "Fase 2: Pass 1->5 & Stagger 4-2 per 3", desc: "1 ribalta a 5. 4 e 2 portano stagger per il taglio a canestro di 3.", p: [[67,64],[66,22],[42,17],[86,40],[29,62]], ball: 4 },
+        { title: "Fase 3: Uscita di 3 in Ala SX", desc: "Se chiusa sotto, 3 esce in ala SX e riceve da 5.", p: [[67,64],[66,22],[15,54],[86,40],[29,62]], ball: 2 },
+        { title: "Fase 4: PnR 5-3 & Blocco 4 per 1", desc: "3 sfrutta il blocco di 5 verso il centro della lunetta.", p: [[90,34],[10,14],[46,40],[70,56],[25,56]], ball: 2 }
+      ]
+    };
+    let pbCat = 0;
+    let pbPlay = "BASSE";
+    let pbStep = 0;
+
+    function doLogin() {
+      const u = (document.getElementById("login-user").value || "").trim().toLowerCase().replace(/\s+/g, "");
+      const p = (document.getElementById("login-pass").value || "").trim().toLowerCase();
+
+      if (p === "polimi2026") {
+        if (u === "coach") {
+          userRole = "coach";
+          selectedPlayerNumber = null;
+          selectedCoachName = null;
+          localStorage.setItem("PolimiticAPP_UserRole_v1", "coach");
+          localStorage.removeItem("PolimiticAPP_SelectedPlayerNumber_v1");
+          localStorage.removeItem("PolimiticAPP_SelectedCoachName_v1");
+          loginError = false;
+          currentTab = 0;
+          render();
+          return;
+        } else if (u === "carlo" || u === "carlosimone") {
+          userRole = "coach";
+          selectedPlayerNumber = null;
+          selectedCoachName = "Carlo Simone";
+          localStorage.setItem("PolimiticAPP_UserRole_v1", "coach");
+          localStorage.setItem("PolimiticAPP_SelectedCoachName_v1", "Carlo Simone");
+          localStorage.removeItem("PolimiticAPP_SelectedPlayerNumber_v1");
+          loginError = false;
+          currentTab = 0;
+          render();
+          return;
+        } else if (u === "niccolo" || u === "niccolò" || u === "niccolocasoli") {
+          userRole = "coach";
+          selectedPlayerNumber = null;
+          selectedCoachName = "Niccolò Casoli";
+          localStorage.setItem("PolimiticAPP_UserRole_v1", "coach");
+          localStorage.setItem("PolimiticAPP_SelectedCoachName_v1", "Niccolò Casoli");
+          localStorage.removeItem("PolimiticAPP_SelectedPlayerNumber_v1");
+          loginError = false;
+          currentTab = 0;
+          render();
+          return;
+        }
+      }
+
+      if (p === "ilcoachhasempreragione") {
+        // Username personalizzato nomenumero (es. federica1, elena10, nicole31)
+        const matchedPlayer = DEFAULT_ROSTER.find(pl => {
+          const firstName = pl.name.split(" ")[0].toLowerCase();
+          return u === (firstName + pl.number);
+        });
+        if (matchedPlayer) {
+          userRole = "player";
+          selectedPlayerNumber = matchedPlayer.number;
+          selectedCoachName = null;
+          hasCompletedOnboarding = false;
+          localStorage.setItem("PolimiticAPP_UserRole_v1", "player");
+          localStorage.setItem("PolimiticAPP_SelectedPlayerNumber_v1", String(matchedPlayer.number));
+          localStorage.setItem("PolimiticAPP_HasCompletedOnboarding_v1", "false");
+          localStorage.removeItem("PolimiticAPP_SelectedCoachName_v1");
+          loginError = false;
+          currentTab = 0;
+          render();
+          return;
+        }
+        if (u === "mitiche" || u === "giocatrice") {
+          userRole = "player";
+          selectedPlayerNumber = null;
+          selectedCoachName = null;
+          hasCompletedOnboarding = false;
+          localStorage.setItem("PolimiticAPP_UserRole_v1", "player");
+          localStorage.setItem("PolimiticAPP_HasCompletedOnboarding_v1", "false");
+          localStorage.removeItem("PolimiticAPP_SelectedPlayerNumber_v1");
+          localStorage.removeItem("PolimiticAPP_SelectedCoachName_v1");
+          loginError = false;
+          currentTab = 0;
+          render();
+          return;
+        }
+      }
+
+      loginError = true;
+      render();
+    }
+
+    function chooseCoachIdentity(name) {
+      selectedCoachName = name;
+      hasCompletedOnboarding = true;
+      localStorage.setItem("PolimiticAPP_SelectedCoachName_v1", name);
+      localStorage.setItem("PolimiticAPP_HasCompletedOnboarding_v1", "true");
+      currentTab = 0;
+      render();
+    }
+
+    function choosePlayerIdentity(num) {
+      selectedPlayerNumber = num;
+      hasCompletedOnboarding = false;
+      localStorage.setItem("PolimiticAPP_SelectedPlayerNumber_v1", String(num));
+      localStorage.setItem("PolimiticAPP_HasCompletedOnboarding_v1", "false");
+      currentTab = 0;
+      render();
+    }
+
+    function completeOnboarding() {
+      hasCompletedOnboarding = true;
+      localStorage.setItem("PolimiticAPP_HasCompletedOnboarding_v1", "true");
+      render();
+    }
+
+    function doLogout() {
+      userRole = null;
+      selectedPlayerNumber = null;
+      selectedCoachName = null;
+      hasCompletedOnboarding = false;
+      localStorage.removeItem("PolimiticAPP_UserRole_v1");
+      localStorage.removeItem("PolimiticAPP_SelectedPlayerNumber_v1");
+      localStorage.removeItem("PolimiticAPP_SelectedCoachName_v1");
+      localStorage.removeItem("PolimiticAPP_HasCompletedOnboarding_v1");
+      currentTab = 0;
+      selectedCalendarDetailIndex = null;
+      selectedPlayerDetailNumber = null;
+      render();
+    }
+
+    function saveLocalAndPush() {
+      if (userRole !== "coach") return; // Le giocatrici non possono modificare nulla
+      localStorage.setItem("PoliMi_CalendarMatches_v6", JSON.stringify(matches));
+      hasPendingLocalPush = true;
+      pushToCloud();
+      render();
+    }
+
+    function flashSyncButton(label) {
+      const btn = document.getElementById("sync-btn");
+      if (!btn) return;
+      btn.innerText = label;
+      setTimeout(() => { if (document.getElementById("sync-btn")) document.getElementById("sync-btn").innerText = "🔄 Sync"; }, 1800);
+    }
+
+    async function pushToCloud() {
+      if (userRole !== "coach") return;
+      try {
+        const res = await fetch(AUTO_CLOUD_URL, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(matches)
+        });
+        if (res.ok) {
+          hasPendingLocalPush = false;
+          flashSyncButton("✓ Aggiornato");
+        }
+      } catch (e) {}
+    }
+
+    async function pullFromCloud(showFlash = false) {
+      try {
+        if (showFlash) {
+          const btn = document.getElementById("sync-btn");
+          if (btn) btn.innerText = "⏳ ...";
+        }
+        const res = await fetch(AUTO_CLOUD_URL + "?t=" + Date.now(), { cache: "no-store" });
+        if (res.status === 404 && userRole === "coach") {
+          await pushToCloud();
+          return;
+        }
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data) && data.length > 0) {
+            matches = normalizeMatches(data);
+            localStorage.setItem("PoliMi_CalendarMatches_v6", JSON.stringify(matches));
+            render();
+            if (showFlash) flashSyncButton("✓ Aggiornato");
+          }
+        }
+      } catch (e) {
+        if (showFlash) flashSyncButton("🔄 Sync");
+      }
+    }
+
+    async function syncNow() {
+      if (userRole === "coach" && hasPendingLocalPush) {
+        await pushToCloud();
+      }
+      await pullFromCloud(true);
+    }
+
+    setInterval(() => {
+      if (!hasPendingLocalPush && userRole) pullFromCloud(false);
+    }, 10000);
+
+    function renderPlayerBadge(num, extraClass = "", showHash = true) {
+      return `<div class="num-circle ${extraClass}">${showHash ? '#' : ''}${num}</div>`;
+    }
+
+    function totalStatsForPlayer(num) {
+      let ftM = 0, ftX = 0, reb = 0, fl = 0, gp = 0;
+      matches.forEach(m => {
+        const p = m.playerStats.find(x => x.number === num);
+        if (p) {
+          ftM += p.freeThrowsMade;
+          ftX += p.freeThrowsMissed;
+          reb += p.rebounds;
+          fl  += p.fouls;
+          if (p.freeThrowsMade + p.freeThrowsMissed > 0 || p.rebounds > 0 || p.fouls > 0 || m.isCompleted) gp++;
+        }
+      });
+      return { ftM, ftX, ftA: ftM + ftX, reb, fl, gp };
+    }
+
+    function matchBreakdownForPlayer(num) {
+      const result = [];
+      matches.forEach(m => {
+        const p = m.playerStats.find(x => x.number === num);
+        if (p && (p.freeThrowsMade + p.freeThrowsMissed > 0 || p.rebounds > 0 || p.fouls > 0 || m.isCompleted)) {
+          result.push({ match: m, stat: p });
+        }
+      });
+      return result;
+    }
+
+    function sendAiMessage(customText) {
+      const inputEl = document.getElementById("ai-chat-input");
+      const text = (customText !== undefined ? customText : (inputEl ? inputEl.value : "")).trim();
+      if (!text) return;
+      aiMessages.push({ isUser: true, text });
+      if (inputEl) inputEl.value = "";
+      const lower = text.toLowerCase();
+      let reply = "Ottima domanda! Puoi chiedermi i movimenti precisi di BASSE, TRANSI, TINTA o LATO, oppure riguardare le animazioni passo-passo nella sezione Playbook.";
+      if (lower.includes("basse")) {
+        reply = "BASSE parte a Rombo: 1 in punta, 2 sotto al ferro, 3 in lunetta, 5 tacca SX, 4 tacca DX. 5 blocca per 2 (che esce in ala SX) e 4 blocca per 3 (ala DX). Palla a 2, poi cross-screen di 5 per 4 sotto canestro, down-screen di 1 per 5 che esce in punta, 3 blocca per 1 che risale in ala DX e Pick & Roll finale 5-1 con 4 spaziata in angolo!";
+      } else if (lower.includes("transi")) {
+        reply = "In TRANSI costruiamo il Triangolo a destra (1 ala, 3 angolo, 5 post basso) con 4 a rimorchio in punta e 2 aperta a sinistra. Palla a 4 (sguardo subito a 5 per Alto-Basso), poi hand-off 4 per 2, Pick & Roll con flash di 5 al gomito e reset continuo del triangolo!";
+      } else if (lower.includes("tinta")) {
+        reply = "TINTA è la rimessa da fondo a sinistra con 1: 5 e 4 portano un doppio blocco (stagger) per 3 che esce in ala bassa SX. 5 si apre in lunetta e taglia forte al ferro (3 opzioni di rimessa: 5 al ferro, 4 in post, 3 in ala). Se palla a 3, 4 blocca per 1 che risale in punta e ci allineiamo subito a Rombo per BASSE!";
+      } else if (lower.includes("lato")) {
+        reply = "LATO è la rimessa laterale destra con 3: 4 porta un blocco verticale per 1 che esce nello slot DX e riceve. 1 ribalta a 5 a sinistra, mentre 4 e 2 portano un doppio blocco (stagger) per il taglio a ricciolo di 3 sotto il ferro (o uscita in ala SX per il Pick & Roll con 5)!";
+      }
+      aiMessages.push({ isUser: false, text: reply });
+      render();
+    }
+
+    function switchTab(idx) {
+      if (userRole === "player" && idx === 2) return; // Giocatrici non hanno Partita Live
+      if (userRole === "coach" && idx === 4) return;  // Coach AI visibile solo alle giocatrici
+      currentTab = idx;
+      selectedCalendarDetailIndex = null;
+      selectedPlayerDetailNumber = null;
+      render();
+    }
+
+    function adjustStat(playerNumber, field, delta) {
+      if (userRole !== "coach") return;
+      const m = matches[selectedMatchIndex];
+      if (m.polimiScore !== null && m.opponentScore !== null) return; // Partita conclusa e bloccata
+      const p = m.playerStats.find(x => x.number === playerNumber);
+      if (!p) return;
+      if (field === "ftMade") p.freeThrowsMade = Math.max(0, p.freeThrowsMade + delta);
+      if (field === "ftMissed") p.freeThrowsMissed = Math.max(0, p.freeThrowsMissed + delta);
+      if (field === "rebounds") p.rebounds = Math.max(0, p.rebounds + delta);
+      if (field === "fouls") p.fouls = Math.min(5, Math.max(0, p.fouls + delta));
+      saveLocalAndPush();
+    }
+
+    function saveFinalScore() {
+      if (userRole !== "coach") return;
+      const pVal = parseInt(document.getElementById("poli-score-in").value, 10);
+      const oVal = parseInt(document.getElementById("opp-score-in").value, 10);
+      if (isNaN(pVal) || isNaN(oVal)) return;
+      matches[selectedMatchIndex].polimiScore = pVal;
+      matches[selectedMatchIndex].opponentScore = oVal;
+      matches[selectedMatchIndex].isCompleted = true;
+      showingCompiler = false;
+      saveLocalAndPush();
+    }
+
+    function addMatchComment(mIdx) {
+      if (userRole !== "coach") return;
+      const input = document.getElementById("new-comment-ta");
+      const text = (input ? input.value : "").trim();
+      if (!text) return;
+      if (!Array.isArray(matches[mIdx].comments)) matches[mIdx].comments = [];
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, "0");
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const hh = String(now.getHours()).padStart(2, "0");
+      const mi = String(now.getMinutes()).padStart(2, "0");
+      const author = selectedCoachName || "Carlo Simone";
+      matches[mIdx].comments.push({
+        id: (crypto && crypto.randomUUID) ? crypto.randomUUID() : ("c-" + Date.now()),
+        author: author,
+        text: text,
+        timestamp: `${dd}/${mm} • ${hh}:${mi}`
+      });
+      saveLocalAndPush();
+    }
+
+    function deleteMatchComment(mIdx, commentIdx) {
+      if (userRole !== "coach") return;
+      if (!Array.isArray(matches[mIdx].comments)) return;
+      matches[mIdx].comments.splice(commentIdx, 1);
+      saveLocalAndPush();
+    }
+
+    function render() {
+      const root = document.getElementById("app-root");
+      const bgLogo = document.getElementById("bg-logo");
+
+      // Mostra lo sfondo SOLO BLU (senza logo) su Login e Welcome Tutorial
+      const hideBgLogo = !userRole || (userRole === "player" && selectedPlayerNumber && !hasCompletedOnboarding);
+      if (bgLogo) bgLogo.style.display = hideBgLogo ? "none" : "block";
+
+      // 1. SCHERMATA LOGIN (sfondo solo blu senza logo dietro)
+      if (!userRole) {
+        root.innerHTML = `
+          <div style="min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px 16px">
+            <div style="text-align:center;margin-bottom:22px">
+              <img src="TeamLogo.jpg" style="width:108px;height:108px;border-radius:50%;box-shadow:0 8px 24px rgba(0,0,0,0.4)" />
+              <h1 style="margin:12px 0 4px;font-size:30px;font-weight:900">PolimiticAPP</h1>
+              <p style="margin:0;font-size:13px;color:var(--text-secondary)">Accedi come Coach o Giocatrice</p>
+            </div>
+            <div class="card" style="margin:0">
+              <label style="font-size:10px;font-weight:800;color:var(--text-secondary)">USERNAME</label>
+              <input id="login-user" type="text" class="input-field" placeholder="Inserisci username" autocapitalize="none" />
+              <div style="height:12px"></div>
+              <label style="font-size:10px;font-weight:800;color:var(--text-secondary)">PASSWORD</label>
+              <input id="login-pass" type="password" class="input-field" placeholder="Inserisci password" />
+              ${loginError ? `<p style="color:#f87171;font-size:12px;font-weight:700;margin:10px 0 0">Username o password non validi.</p>` : ''}
+              <button class="primary-btn" style="width:100%;margin:16px 0 0" onclick="doLogin()">Accedi</button>
+            </div>
+          </div>`;
+        return;
+      }
+
+      // 2. SCHERMATA IDENTIFICAZIONE COACH ("Chi è in panchina?")
+      if (userRole === "coach" && !selectedCoachName) {
+        let coachHtml = "";
+        AVAILABLE_COACHES.forEach(cName => {
+          coachHtml += `
+            <div class="card" style="cursor:pointer;display:flex;align-items:center;gap:14px;padding:16px" onclick="chooseCoachIdentity('${cName}')">
+              <div class="num-circle" style="background:rgba(56,189,248,0.2);color:#38bdf8">🏀</div>
+              <div class="player-title">
+                <h3 style="font-size:19px">${cName}</h3>
+                <p>Coach • PoliMi Basket Femminile</p>
+              </div>
+              <span style="color:var(--text-secondary)">›</span>
+            </div>`;
+        });
+        root.innerHTML = `
+          <header>
+            <h1>Seleziona Coach</h1>
+            <button class="logout-btn" onclick="doLogout()">Esci</button>
+          </header>
+          <div style="text-align:center;padding:24px 20px 8px">
+            <img src="TeamLogo.jpg" style="width:84px;height:84px;border-radius:50%;box-shadow:0 6px 18px rgba(0,0,0,0.35)" />
+            <h2 style="margin:12px 0 4px;font-size:24px;font-weight:900">Chi è in panchina?</h2>
+            <p style="margin:0;font-size:13px;color:var(--text-secondary)">Seleziona il tuo profilo Coach</p>
+          </div>
+          ${coachHtml}`;
+        return;
+      }
+
+      // 3. SCHERMATA IDENTIFICAZIONE GIOCATRICE ("Chi sei?")
+      if (userRole === "player" && !selectedPlayerNumber) {
+        let listHtml = "";
+        DEFAULT_ROSTER.forEach(p => {
+          listHtml += `
+            <div class="card" style="cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 15px" onclick="choosePlayerIdentity(${p.number})">
+              ${renderPlayerBadge(p.number)}
+              <div class="player-title">
+                <h3 style="font-size:17px">${p.name}</h3>
+                <p>${p.primaryRole}</p>
+              </div>
+              <span style="color:var(--text-secondary)">›</span>
+            </div>`;
+        });
+        root.innerHTML = `
+          <header>
+            <h1>Chi sei?</h1>
+            <button class="logout-btn" onclick="doLogout()">Esci</button>
+          </header>
+          <p style="text-align:center;font-size:13px;color:var(--text-secondary);padding:8px 20px 2px">
+            Seleziona il tuo nome dal roster per vedere in grande le tue statistiche
+          </p>
+          ${listHtml}`;
+        return;
+      }
+
+      // 4. TRANSIZIONE BENVENUTO & BREVE TUTORIAL PER LE POLIMITICHE
+      if (userRole === "player" && selectedPlayerNumber && !hasCompletedOnboarding) {
+        const me = DEFAULT_ROSTER.find(x => x.number === selectedPlayerNumber);
+        const firstName = me ? me.name.split(" ")[0] : "Polimitica";
+        root.innerHTML = `
+          <div class="welcome-anim" style="padding:28px 18px 34px;text-align:center">
+            <img src="TeamLogo.jpg" style="width:94px;height:94px;border-radius:50%;box-shadow:0 8px 24px rgba(0,0,0,0.4)" />
+            <h1 style="margin:16px 0 6px;font-size:26px;font-weight:900;line-height:1.2">Benvenuta Polimitica<br/>nella tua PolimiticAPP!</h1>
+            <p style="margin:0 0 22px;font-size:14px;font-weight:700;color:#38bdf8">Ciao ${firstName} (#${selectedPlayerNumber}) • Ecco cosa puoi fare:</p>
+
+            <div style="text-align:left;display:flex;flex-direction:column;gap:12px">
+              <div class="card" style="margin:0;display:flex;gap:12px;align-items:flex-start">
+                <div style="font-size:22px;background:rgba(56,189,248,0.18);width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">📊</div>
+                <div>
+                  <strong style="font-size:15px">1. Le Tue Statistiche in Grande</strong>
+                  <p style="margin:4px 0 0;font-size:12px;color:var(--text-secondary);line-height:1.4">Nella schermata Statistiche vedi subito in alto i tuoi Tiri Liberi (%), Rimbalzi e Falli della stagione, e più in basso quelli del resto della squadra.</p>
+                </div>
+              </div>
+
+              <div class="card" style="margin:0;display:flex;gap:12px;align-items:flex-start">
+                <div style="font-size:22px;background:rgba(251,146,60,0.18);width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">🏀</div>
+                <div>
+                  <strong style="font-size:15px">2. Playbook & Rimesse Animate</strong>
+                  <p style="margin:4px 0 0;font-size:12px;color:var(--text-secondary);line-height:1.4">Nella sezione Playbook puoi rivedere quando vuoi gli schemi (BASSE, TRANSI) e le rimesse (TINTA, LATO) passo dopo passo sul campo FIBA.</p>
+                </div>
+              </div>
+
+              <div class="card" style="margin:0;display:flex;gap:12px;align-items:flex-start">
+                <div style="font-size:22px;background:rgba(34,197,94,0.18);width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0">📅</div>
+                <div>
+                  <strong style="font-size:15px">3. Calendario, Note dei Coach & Sync</strong>
+                  <p style="margin:4px 0 0;font-size:12px;color:var(--text-secondary);line-height:1.4">Controlla date, orari, palestre, risultati (VINTA/PERSA) e leggi le note firmate da Coach Carlo e Coach Niccolò. Premi 🔄 Sync in alto per aggiornare tutto!</p>
+                </div>
+              </div>
+            </div>
+
+            <button class="primary-btn" style="width:100%;margin:22px 0 0" onclick="completeOnboarding()">Entra in PolimiticAPP →</button>
+          </div>`;
+        return;
+      }
+
+      // 5. APP PRINCIPALE
+      const isCoach = userRole === "coach";
+      const titles = [
+        isCoach ? (selectedCoachName || "PolimiticAPP • Roster") : "PolimiticAPP • Statistiche",
+        "PolimiticAPP • Playbook",
+        "Statistiche Partita",
+        "Calendario Partite",
+        "Coach AI"
+      ];
+
+      let mainHtml = "";
+      if (currentTab === 0) {
+        if (selectedPlayerDetailNumber !== null) {
+          // DETTAGLIO STATISTICHE PARTITA X PARTITA DELLA GIOCATRICE SELEZIONATA
+          const p = DEFAULT_ROSTER.find(x => x.number === selectedPlayerDetailNumber);
+          if (p) {
+            const st = totalStatsForPlayer(p.number);
+            const pct = st.ftA > 0 ? Math.round((st.ftM / st.ftA) * 100) : 0;
+            const avgReb = st.gp > 0 ? (st.reb / st.gp).toFixed(1) : "0.0";
+            const avgFl = st.gp > 0 ? (st.fl / st.gp).toFixed(1) : "0.0";
+            const breakdown = matchBreakdownForPlayer(p.number);
+
+            let breakdownHtml = "";
+            if (breakdown.length === 0) {
+              breakdownHtml = `<p style="font-size:13px;color:var(--text-secondary);margin:8px 0 0">Nessuna statistica registrata finora nelle partite in calendario.</p>`;
+            } else {
+              breakdown.forEach(item => {
+                const mt = item.match;
+                const pst = item.stat;
+                const mTitle = mt.isHome ? `Politecnico - ${mt.opponent}` : `${mt.opponent} - Politecnico`;
+                const ftA = pst.freeThrowsMade + pst.freeThrowsMissed;
+                let scorePill = "";
+                if (mt.polimiScore !== null && mt.opponentScore !== null) {
+                  const won = mt.polimiScore > mt.opponentScore;
+                  scorePill = `<span class="badge ${won?'badge-win':'badge-loss'}">${won?'VINTA':'PERSA'} ${mt.polimiScore}-${mt.opponentScore}</span>`;
+                }
+                breakdownHtml += `
+                  <div style="padding:10px 0;border-bottom:1px solid var(--card-border)">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+                      <div>
+                        <div style="font-size:14px;font-weight:800">${mTitle}</div>
+                        <div style="font-size:11px;color:var(--text-secondary)">${mt.dateString}</div>
+                      </div>
+                      ${scorePill}
+                    </div>
+                    <div style="display:flex;gap:6px;flex-wrap:wrap">
+                      <span class="mini-pill" style="background:rgba(45,212,191,0.18);color:#5eead4">${pst.freeThrowsMade}/${ftA} TL</span>
+                      <span class="mini-pill" style="background:rgba(96,165,250,0.18);color:#93c5fd">${pst.rebounds} RIMB</span>
+                      <span class="mini-pill" style="background:rgba(251,146,60,0.18);color:#fdba74">${pst.fouls} FALLI</span>
+                    </div>
+                  </div>`;
+              });
+            }
+
+            mainHtml = `
+              <div class="pills-bar">
+                <button class="pill" onclick="selectedPlayerDetailNumber=null;render()">◀ Torna ${isCoach ? 'al Roster' : 'alle Statistiche'}</button>
+              </div>
+              <div class="card">
+                <div class="player-header" style="margin-bottom:0">
+                  ${renderPlayerBadge(p.number, "hero")}
+                  <div class="player-title">
+                    <h3 style="font-size:21px">${p.name}</h3>
+                    <p style="font-size:13px">${p.primaryRole}</p>
+                  </div>
+                  <div style="text-align:right">
+                    <div style="font-size:22px;font-weight:900;font-family:ui-monospace,SFMono-Regular,Menlo,monospace">${st.gp}</div>
+                    <div style="font-size:10px;font-weight:800;color:var(--text-secondary)">GARE</div>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div style="font-size:11px;font-weight:800;letter-spacing:0.8px;color:var(--text-secondary);margin-bottom:10px">MEDIE A PARTITA & TOTALI</div>
+                <div class="stats-grid">
+                  <div class="stat-box">
+                    <div class="label" style="color:var(--accent-teal)">TIRI LIBERI</div>
+                    <div class="val">${pct}%</div>
+                    <div class="sub">${st.ftM}/${st.ftA} (${st.ftX} sbagl.)</div>
+                  </div>
+                  <div class="stat-box">
+                    <div class="label" style="color:var(--accent-blue)">RIMBALZI / G</div>
+                    <div class="val">${avgReb}</div>
+                    <div class="sub">${st.reb} totali</div>
+                  </div>
+                  <div class="stat-box">
+                    <div class="label" style="color:var(--accent-orange)">FALLI / G</div>
+                    <div class="val">${avgFl}</div>
+                    <div class="sub">${st.fl} totali</div>
+                  </div>
+                </div>
+              </div>
+              <div class="card">
+                <div style="font-size:11px;font-weight:800;letter-spacing:0.8px;color:var(--text-secondary);margin-bottom:4px">DETTAGLIO PARTITA X PARTITA</div>
+                ${breakdownHtml}
+              </div>`;
+          }
+        } else if (!isCoach && selectedPlayerNumber) {
+          // GIOCATRICE: In grande le SUE medie/gara in alto, poi più piccole sotto le compagne (tutte cliccabili)
+          const me = DEFAULT_ROSTER.find(x => x.number === selectedPlayerNumber) || DEFAULT_ROSTER[0];
+          const mySt = totalStatsForPlayer(me.number);
+          const myPct = mySt.ftA > 0 ? Math.round((mySt.ftM / mySt.ftA) * 100) : 0;
+          const avgReb = mySt.gp > 0 ? (mySt.reb / mySt.gp).toFixed(1) : "0.0";
+          const avgFl = mySt.gp > 0 ? (mySt.fl / mySt.gp).toFixed(1) : "0.0";
+
+          mainHtml += `
+            <div class="hero-card" style="cursor:pointer" onclick="selectedPlayerDetailNumber=${me.number};render()">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+                <span style="font-size:11px;font-weight:900;color:#38bdf8;letter-spacing:1px">LE TUE STATISTICHE / PARTITA</span>
+                <span class="badge" style="background:rgba(56,189,248,0.22);color:#7dd3fc">${mySt.gp} GARE GIOCATE</span>
+              </div>
+              <div class="player-header" style="margin-bottom:16px">
+                ${renderPlayerBadge(me.number, "hero")}
+                <div class="player-title">
+                  <h3 style="font-size:22px">${me.name}</h3>
+                  <p style="font-size:13px">${me.primaryRole}</p>
+                </div>
+              </div>
+              <div class="stats-grid">
+                <div class="stat-box hero">
+                  <div class="label" style="color:var(--accent-teal)">TIRI LIBERI</div>
+                  <div class="val">${myPct}%</div>
+                  <div class="sub">${mySt.ftM}/${mySt.ftA} tot</div>
+                </div>
+                <div class="stat-box hero">
+                  <div class="label" style="color:var(--accent-blue)">RIMBALZI / G</div>
+                  <div class="val">${avgReb}</div>
+                  <div class="sub">${mySt.reb} totali</div>
+                </div>
+                <div class="stat-box hero">
+                  <div class="label" style="color:var(--accent-orange)">FALLI / G</div>
+                  <div class="val">${avgFl}</div>
+                  <div class="sub">${mySt.fl} totali</div>
+                </div>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;font-size:11px;font-weight:700;color:var(--text-secondary)">
+                <span>Tocca per il dettaglio partita x partita</span>
+                <span>›</span>
+              </div>
+            </div>
+            <div class="section-kicker">RESTO DELLA SQUADRA (MEDIE / PARTITA)</div>`;
+
+          DEFAULT_ROSTER.filter(p => p.number !== me.number).forEach(p => {
+            const st = totalStatsForPlayer(p.number);
+            const pct = st.ftA > 0 ? Math.round((st.ftM / st.ftA) * 100) : 0;
+            const rAvg = st.gp > 0 ? (st.reb / st.gp).toFixed(1) : "0.0";
+            const fAvg = st.gp > 0 ? (st.fl / st.gp).toFixed(1) : "0.0";
+            mainHtml += `
+              <div class="compact-row" style="cursor:pointer" onclick="selectedPlayerDetailNumber=${p.number};render()">
+                <div style="display:flex;align-items:center;gap:9px;min-width:0">
+                  ${renderPlayerBadge(p.number, "small", false)}
+                  <div style="min-width:0">
+                    <div style="font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}</div>
+                    <div style="font-size:10px;color:var(--text-secondary)">${p.primaryRole} • ${st.gp} G</div>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+                  <span class="mini-pill" style="background:rgba(45,212,191,0.18);color:#5eead4">${pct}% TL</span>
+                  <span class="mini-pill" style="background:rgba(96,165,250,0.18);color:#93c5fd">${rAvg} R/g</span>
+                  <span class="mini-pill" style="background:rgba(251,146,60,0.18);color:#fdba74">${fAvg} F/g</span>
+                  <span style="color:var(--text-secondary);font-size:13px;margin-left:2px">›</span>
+                </div>
+              </div>`;
+          });
+        } else {
+          // COACH: Tutte le giocatrici con statistiche per partita (cliccabili per dettaglio partita x partita)
+          DEFAULT_ROSTER.forEach(p => {
+            const st = totalStatsForPlayer(p.number);
+            const pct = st.ftA > 0 ? Math.round((st.ftM / st.ftA) * 100) : 0;
+            const avgReb = st.gp > 0 ? (st.reb / st.gp).toFixed(1) : "0.0";
+            const avgFl = st.gp > 0 ? (st.fl / st.gp).toFixed(1) : "0.0";
+            mainHtml += `
+              <div class="card" style="cursor:pointer" onclick="selectedPlayerDetailNumber=${p.number};render()">
+                <div class="player-header">
+                  ${renderPlayerBadge(p.number)}
+                  <div class="player-title">
+                    <h3>${p.name}</h3>
+                    <p>${p.primaryRole}</p>
+                  </div>
+                  <div style="font-size:12px;font-weight:800;color:var(--text-secondary);display:flex;align-items:center;gap:4px">
+                    <span>${st.gp} G</span>
+                    <span>›</span>
+                  </div>
+                </div>
+                <div class="stats-grid">
+                  <div class="stat-box">
+                    <div class="label" style="color:var(--accent-teal)">TIRI LIBERI</div>
+                    <div class="val">${pct}%</div>
+                    <div class="sub">${st.ftM}/${st.ftA} tot</div>
+                  </div>
+                  <div class="stat-box">
+                    <div class="label" style="color:var(--accent-blue)">RIMBALZI / G</div>
+                    <div class="val">${avgReb}</div>
+                    <div class="sub">${st.reb} tot</div>
+                  </div>
+                  <div class="stat-box">
+                    <div class="label" style="color:var(--accent-orange)">FALLI / G</div>
+                    <div class="val">${avgFl}</div>
+                    <div class="sub">${st.fl} tot</div>
+                  </div>
+                </div>
+              </div>`;
+          });
+        }
+      } else if (currentTab === 1) {
+        // PLAYBOOK (Uguale per Coach e Giocatrici)
+        const frames = PLAYBOOK[pbPlay];
+        const f = frames[pbStep];
+        let tokensHtml = "";
+        f.p.forEach((pos, idx) => {
+          tokensHtml += `<div class="token ${f.ball === idx ? 'ball' : ''}" style="left:${pos[0]}%;top:${pos[1]}%">${idx+1}</div>`;
+        });
+        mainHtml = `
+          <div class="pills-bar">
+            <button class="pill ${pbCat===0?'active':''}" onclick="pbCat=0;pbPlay='BASSE';pbStep=0;render()">Schemi</button>
+            <button class="pill ${pbCat===1?'active':''}" onclick="pbCat=1;pbPlay='TINTA';pbStep=0;render()">Rimesse</button>
+          </div>
+          <div class="pills-bar" style="padding-top:0">
+            ${pbCat === 0 ? `
+              <button class="pill ${pbPlay==='BASSE'?'active':''}" onclick="pbPlay='BASSE';pbStep=0;render()">BASSE (Diamond)</button>
+              <button class="pill ${pbPlay==='TRANSI'?'active':''}" onclick="pbPlay='TRANSI';pbStep=0;render()">TRANSI (Triangolo)</button>
+            ` : `
+              <button class="pill ${pbPlay==='TINTA'?'active':''}" onclick="pbPlay='TINTA';pbStep=0;render()">TINTA</button>
+              <button class="pill ${pbPlay==='LATO'?'active':''}" onclick="pbPlay='LATO';pbStep=0;render()">LATO</button>
+            `}
+          </div>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+              <strong style="font-size:17px">${pbPlay} — ${f.title}</strong>
+              <span class="badge" style="background:rgba(255,255,255,0.15)">Passo ${pbStep+1}/${frames.length}</span>
+            </div>
+            <p style="font-size:13px;color:var(--text-secondary);margin-top:0">${f.desc}</p>
+            <div class="court-box">${tokensHtml}</div>
+            <div class="btn-row" style="margin-top:12px">
+              <button class="mini-btn btn-neutral" onclick="pbStep=(pbStep>0?pbStep-1:${frames.length-1});render()">◀ Indietro</button>
+              <button class="mini-btn btn-blue" onclick="pbStep=(pbStep+1)%${frames.length};render()">Avanti ▶</button>
+            </div>
+          </div>`;
+      } else if (currentTab === 2 && isCoach) {
+        // PARTITA LIVE (SOLO COACH) — bloccata una volta inserito il risultato finale
+        const m = matches[selectedMatchIndex];
+        const isLocked = (m.polimiScore !== null && m.opponentScore !== null);
+        let pills = `<div class="pills-bar">`;
+        matches.forEach((mt, idx) => {
+          const shortD = mt.dateString.split(" ")[0].slice(0,5);
+          pills += `<button class="pill ${idx===selectedMatchIndex?'active':''}" onclick="selectedMatchIndex=${idx};showingCompiler=false;render()">${mt.opponent} • ${shortD}</button>`;
+        });
+        pills += `</div>`;
+
+        let outcomeBadge = "";
+        if (isLocked) {
+          const won = m.polimiScore > m.opponentScore;
+          outcomeBadge = `<span class="badge ${won?'badge-win':'badge-loss'}">${won?'VINTA':'PERSA'} ${m.polimiScore}-${m.opponentScore}</span>`;
+        }
+
+        const title = m.isHome ? `Politecnico - ${m.opponent}` : `${m.opponent} - Politecnico`;
+        const lockedBanner = isLocked
+          ? `<div style="margin-top:10px;padding:8px 10px;border-radius:10px;background:rgba(251,146,60,0.18);color:#fdba74;font-size:12px;font-weight:700">🔒 Partita conclusa • Statistiche salvate e non modificabili</div>`
+          : "";
+
+        mainHtml = pills + `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+              <strong style="font-size:17px">${title}</strong>
+              ${outcomeBadge}
+            </div>
+            <p style="font-size:12px;color:var(--text-secondary);margin:4px 0 0">${m.dateString} • ${m.notes}</p>
+            ${lockedBanner}
+          </div>`;
+
+        m.playerStats.forEach(p => {
+          if (!m.convocateNumbers.includes(p.number)) return;
+          const ftA = p.freeThrowsMade + p.freeThrowsMissed;
+          const pct = ftA > 0 ? Math.round((p.freeThrowsMade / ftA) * 100) : 0;
+          let dots = "";
+          for (let i = 1; i <= 5; i++) {
+            dots += `<div class="foul-dot ${i <= p.fouls ? (p.fouls >= 4 ? 'danger' : 'on') : ''}"></div>`;
+          }
+          mainHtml += `
+            <div class="card">
+              <div class="player-header">
+                ${renderPlayerBadge(p.number)}
+                <div class="player-title">
+                  <h3>${p.name}</h3>
+                  <p>${p.primaryRole}</p>
+                </div>
+                <div class="foul-dots">${dots}</div>
+              </div>
+              <div class="stats-grid">
+                <div class="stat-box">
+                  <div class="label" style="color:var(--accent-teal)">TIRI LIBERI</div>
+                  <div class="val">${p.freeThrowsMade}/${ftA}</div>
+                  <div class="sub">${pct}%</div>
+                  ${isLocked ? '' : `
+                  <div class="btn-row">
+                    <button class="mini-btn btn-green" onclick="adjustStat(${p.number},'ftMade',1)">✓ +1</button>
+                    <button class="mini-btn btn-orange" onclick="adjustStat(${p.number},'ftMissed',1)">✕ +1</button>
+                  </div>
+                  <div class="btn-row" style="margin-top:4px">
+                    <button class="mini-btn btn-neutral" onclick="adjustStat(${p.number},'ftMade',-1)">-1 ✓</button>
+                    <button class="mini-btn btn-neutral" onclick="adjustStat(${p.number},'ftMissed',-1)">-1 ✕</button>
+                  </div>`}
+                </div>
+                <div class="stat-box">
+                  <div class="label" style="color:var(--accent-blue)">RIMBALZI</div>
+                  <div class="val">${p.rebounds}</div>
+                  <div class="sub">totali</div>
+                  ${isLocked ? '' : `
+                  <div class="btn-row">
+                    <button class="mini-btn btn-neutral" onclick="adjustStat(${p.number},'rebounds',-1)">−</button>
+                    <button class="mini-btn btn-blue" onclick="adjustStat(${p.number},'rebounds',1)">+</button>
+                  </div>`}
+                </div>
+                <div class="stat-box">
+                  <div class="label" style="color:var(--accent-orange)">FALLI</div>
+                  <div class="val">${p.fouls}/5</div>
+                  <div class="sub">${p.fouls>=5?'uscita':'commessi'}</div>
+                  ${isLocked ? '' : `
+                  <div class="btn-row">
+                    <button class="mini-btn btn-neutral" onclick="adjustStat(${p.number},'fouls',-1)">−</button>
+                    <button class="mini-btn btn-orange" onclick="adjustStat(${p.number},'fouls',1)">+</button>
+                  </div>`}
+                </div>
+              </div>
+            </div>`;
+        });
+
+        if (isLocked) {
+          const won = m.polimiScore > m.opponentScore;
+          mainHtml += `
+            <div class="card" style="text-align:center">
+              <div style="font-size:11px;font-weight:800;color:var(--text-secondary);letter-spacing:0.8px">RISULTATO FINALE DEFINITIVO</div>
+              <div style="font-size:28px;font-weight:900;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;margin:6px 0">${m.polimiScore} - ${m.opponentScore}</div>
+              <span class="badge ${won?'badge-win':'badge-loss'}">PARTITA ${won?'VINTA':'PERSA'}</span>
+            </div>`;
+        } else if (!showingCompiler) {
+          mainHtml += `<button class="primary-btn" onclick="showingCompiler=true;render()">🏆 Inserisci il risultato finale</button>`;
+        } else {
+          mainHtml += `
+            <div class="card">
+              <strong style="font-size:16px">Compilatore Risultato Finale</strong>
+              <p style="font-size:12px;color:var(--text-secondary);margin:4px 0 0">Una volta salvato il risultato finale, le statistiche di questa partita saranno bloccate.</p>
+              <div style="display:flex;gap:12px;margin-top:10px">
+                <div style="flex:1">
+                  <label style="font-size:11px;font-weight:700;color:#67e8f9">POLITECNICO</label>
+                  <input id="poli-score-in" type="number" class="input-field" value="${m.polimiScore ?? ''}" placeholder="0" />
+                </div>
+                <div style="flex:1">
+                  <label style="font-size:11px;font-weight:700;color:#fdba74">${m.opponent.toUpperCase()}</label>
+                  <input id="opp-score-in" type="number" class="input-field" value="${m.opponentScore ?? ''}" placeholder="0" />
+                </div>
+              </div>
+              <button class="primary-btn" style="width:100%;margin:14px 0 0" onclick="saveFinalScore()">Salva Risultato Finale</button>
+            </div>`;
+        }
+      } else if (currentTab === 3) {
+        // CALENDARIO & NOTE PARTITA (Sola lettura per le giocatrici, modificabile per il Coach)
+        if (selectedCalendarDetailIndex !== null) {
+          const m = matches[selectedCalendarDetailIndex];
+          const title = m.isHome ? `Politecnico - ${m.opponent}` : `${m.opponent} - Politecnico`;
+          let outcome = "";
+          if (m.polimiScore !== null && m.opponentScore !== null) {
+            const won = m.polimiScore > m.opponentScore;
+            outcome = `<div style="margin-top:8px"><span class="badge ${won?'badge-win':'badge-loss'}">PARTITA ${won?'VINTA':'PERSA'} (${m.polimiScore}-${m.opponentScore})</span></div>`;
+          }
+          const commentsArr = Array.isArray(m.comments) ? m.comments : [];
+          let commentsHtml = "";
+          if (commentsArr.length === 0) {
+            commentsHtml = `<p style="font-size:13px;color:var(--text-secondary);margin:8px 0">Nessuna nota inserita per questa partita.</p>`;
+          } else {
+            commentsArr.forEach((c, cIdx) => {
+              const isCarlo = (c.author || "").toLowerCase().includes("carlo");
+              const badgeColor = isCarlo ? "background:rgba(96,165,250,0.22);color:#93c5fd" : "background:rgba(251,146,60,0.22);color:#fdba74";
+              commentsHtml += `
+                <div style="background:rgba(0,0,0,0.24);border-radius:12px;padding:10px 12px;margin-top:8px">
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+                    <span class="badge" style="${badgeColor}">${c.author}</span>
+                    <div style="display:flex;align-items:center;gap:8px">
+                      <span style="font-size:10px;color:var(--text-secondary)">${c.timestamp || ''}</span>
+                      ${isCoach ? `<button onclick="deleteMatchComment(${selectedCalendarDetailIndex},${cIdx})" style="background:none;border:none;color:#f87171;cursor:pointer;font-size:13px">🗑️</button>` : ''}
+                    </div>
+                  </div>
+                  <div style="font-size:14px;line-height:1.4">${c.text}</div>
+                </div>`;
+            });
+          }
+
+          const activeAuthor = selectedCoachName || "Carlo Simone";
+          const isCarloActive = activeAuthor.toLowerCase().includes("carlo");
+          const activeBadgeStyle = isCarloActive ? "background:rgba(96,165,250,0.22);color:#93c5fd" : "background:rgba(251,146,60,0.22);color:#fdba74";
+          const composerBlock = isCoach
+            ? `<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--card-border)">
+                 <div style="font-size:11px;color:var(--text-secondary);margin-bottom:6px">
+                   Stai scrivendo come: <span class="badge" style="${activeBadgeStyle}">${activeAuthor}</span>
+                 </div>
+                 <textarea id="new-comment-ta" rows="3" placeholder="Scrivi una nota sulla partita..."></textarea>
+                 <button class="primary-btn" style="width:100%;margin:10px 0 0" onclick="addMatchComment(${selectedCalendarDetailIndex})">Pubblica Nota come ${activeAuthor}</button>
+               </div>`
+            : "";
+
+          mainHtml = `
+            <div class="pills-bar">
+              <button class="pill" onclick="selectedCalendarDetailIndex=null;render()">◀ Torna al Calendario</button>
+            </div>
+            <div class="card">
+              <strong style="font-size:19px">${title}</strong>
+              <p style="font-size:12px;color:var(--text-secondary);margin:4px 0">${m.dateString} • ${m.notes}</p>
+              ${outcome}
+            </div>
+            <div class="card">
+              <strong style="font-size:15px">💬 Note & Commenti Partita (${commentsArr.length})</strong>
+              ${commentsHtml}
+              ${composerBlock}
+            </div>`;
+        } else {
+          matches.forEach((m, idx) => {
+            const title = m.isHome ? `Politecnico - ${m.opponent}` : `${m.opponent} - Politecnico`;
+            let badge = `<span style="font-size:11px;color:var(--text-secondary)">In programma</span>`;
+            if (m.polimiScore !== null && m.opponentScore !== null) {
+              const won = m.polimiScore > m.opponentScore;
+              badge = `<span class="badge ${won?'badge-win':'badge-loss'}">${won?'VINTA':'PERSA'} ${m.polimiScore}-${m.opponentScore}</span>`;
+            }
+            const cArr = Array.isArray(m.comments) ? m.comments : [];
+            let previewComment = "";
+            if (cArr.length > 0) {
+              const lastC = cArr[cArr.length - 1];
+              const isCarlo = (lastC.author || "").toLowerCase().includes("carlo");
+              const cColor = isCarlo ? "#93c5fd" : "#fdba74";
+              previewComment = `<p style="font-size:12px;color:${cColor};margin:6px 0 0">💬 <strong>${lastC.author}:</strong> ${lastC.text}</p>`;
+            }
+            mainHtml += `
+              <div class="card" style="cursor:pointer" onclick="selectedCalendarDetailIndex=${idx};render()">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                  <span style="font-size:11px;font-weight:800;color:var(--text-secondary)">${m.isHome?'CASA':'TRASFERTA'} • ${m.dateString}</span>
+                  ${badge}
+                </div>
+                <strong style="font-size:17px">${title}</strong>
+                <p style="font-size:12px;color:var(--text-secondary);margin:4px 0 0">📍 ${m.notes}</p>
+                ${previewComment}
+              </div>`;
+          });
+        }
+      } else if (currentTab === 4 && !isCoach) {
+        // COACH AI (SOLO GIOCATRICI)
+        let bubbles = "";
+        aiMessages.forEach(msg => {
+          const align = msg.isUser ? "flex-end" : "flex-start";
+          const bg = msg.isUser ? "background:#2563eb;color:#fff" : "background:rgba(255,255,255,0.16);color:#fff";
+          bubbles += `
+            <div style="display:flex;justify-content:${align};margin:8px 16px">
+              <div style="${bg};padding:11px 14px;border-radius:16px;max-width:85%;font-size:14px;line-height:1.45;backdrop-filter:blur(12px)">
+                ${msg.text}
+              </div>
+            </div>`;
+        });
+        mainHtml = `
+          <div class="pills-bar">
+            <button class="pill" onclick="sendAiMessage('Spiegami BASSE')">Spiegami BASSE</button>
+            <button class="pill" onclick="sendAiMessage('Come funziona TRANSI?')">Come funziona TRANSI?</button>
+            <button class="pill" onclick="sendAiMessage('Rimessa TINTA')">Rimessa TINTA</button>
+            <button class="pill" onclick="sendAiMessage('Rimessa LATO')">Rimessa LATO</button>
+          </div>
+          <div style="padding-bottom:76px">${bubbles}</div>
+          <div style="position:fixed;bottom:64px;left:0;right:0;max-width:560px;margin:0 auto;padding:8px 14px;display:flex;gap:8px;background:rgba(3,19,44,0.85);backdrop-filter:blur(16px)">
+            <input id="ai-chat-input" type="text" class="input-field" style="margin:0;flex:1" placeholder="Chiedi dubbi su schemi o rimesse..." onkeydown="if(event.key==='Enter')sendAiMessage()" />
+            <button class="pill active" style="padding:0 16px" onclick="sendAiMessage()">Invia</button>
+          </div>`;
+      }
+
+      root.innerHTML = `
+        <header>
+          <h1>${titles[currentTab]}</h1>
+          <div class="header-actions">
+            <button class="sync-btn" id="sync-btn" onclick="syncNow()">🔄 Sync</button>
+            <button class="logout-btn" onclick="doLogout()">Esci</button>
+          </div>
+        </header>
+        <main>${mainHtml}</main>
+        <nav class="bottom-nav">
+          <button class="nav-item ${currentTab===0?'active':''}" onclick="switchTab(0)"><span>📊</span><span>${isCoach ? 'Roster' : 'Statistiche'}</span></button>
+          <button class="nav-item ${currentTab===1?'active':''}" onclick="switchTab(1)"><span>🏀</span><span>Playbook</span></button>
+          ${isCoach ? `<button class="nav-item ${currentTab===2?'active':''}" onclick="switchTab(2)"><span>⏱️</span><span>Partita Live</span></button>` : ''}
+          <button class="nav-item ${currentTab===3?'active':''}" onclick="switchTab(3)"><span>📅</span><span>Calendario</span></button>
+          ${!isCoach ? `<button class="nav-item ${currentTab===4?'active':''}" onclick="switchTab(4)"><span>🤖</span><span>Coach AI</span></button>` : ''}
+        </nav>`;
+    }
+
+    if (userRole) pullFromCloud(false);
+    render();
+  </script>
+</body>
+</html>

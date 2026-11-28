@@ -1,0 +1,312 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		000000080000009911223344 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 000000020000009911223344 /* Assets.xcassets */; };
+		100000000000000111223344 /* PoliMiCoachApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000111223344 /* PoliMiCoachApp.swift */; };
+		100000000000000211223344 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000211223344 /* ContentView.swift */; };
+		100000000000000311223344 /* Models/DataModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000311223344 /* Models/DataModels.swift */; };
+		100000000000000411223344 /* Views/RosterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000411223344 /* Views/RosterView.swift */; };
+		100000000000000511223344 /* Views/CourtView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000511223344 /* Views/CourtView.swift */; };
+		100000000000000611223344 /* Views/PlaybookView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000611223344 /* Views/PlaybookView.swift */; };
+		100000000000000711223344 /* Views/AnimatedCourtView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000711223344 /* Views/AnimatedCourtView.swift */; };
+		100000000000000811223344 /* Views/PracticeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000811223344 /* Views/PracticeView.swift */; };
+		100000000000000911223344 /* Views/GamesView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000911223344 /* Views/GamesView.swift */; };
+		100000000000000A11223344 /* Views/AICoachChatView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 200000000000000A11223344 /* Views/AICoachChatView.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		000000020000000111223344 /* PoliMiCoach.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PoliMiCoach.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		000000020000009911223344 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		200000000000000111223344 /* PoliMiCoachApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PoliMiCoachApp.swift; sourceTree = "<group>"; };
+		200000000000000211223344 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		200000000000000311223344 /* Models/DataModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Models/DataModels.swift; sourceTree = "<group>"; };
+		200000000000000411223344 /* Views/RosterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/RosterView.swift; sourceTree = "<group>"; };
+		200000000000000511223344 /* Views/CourtView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/CourtView.swift; sourceTree = "<group>"; };
+		200000000000000611223344 /* Views/PlaybookView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/PlaybookView.swift; sourceTree = "<group>"; };
+		200000000000000711223344 /* Views/AnimatedCourtView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/AnimatedCourtView.swift; sourceTree = "<group>"; };
+		200000000000000811223344 /* Views/PracticeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/PracticeView.swift; sourceTree = "<group>"; };
+		200000000000000911223344 /* Views/GamesView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/GamesView.swift; sourceTree = "<group>"; };
+		200000000000000A11223344 /* Views/AICoachChatView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Views/AICoachChatView.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		000000030000000111223344 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		000000040000000111223344 = {
+			isa = PBXGroup;
+			children = (
+				000000040000000211223344 /* PoliMiCoach */,
+				000000040000000311223344 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		000000040000000211223344 /* PoliMiCoach */ = {
+			isa = PBXGroup;
+			children = (
+				000000020000009911223344 /* Assets.xcassets */,
+				200000000000000111223344 /* PoliMiCoachApp.swift */,
+				200000000000000211223344 /* ContentView.swift */,
+				200000000000000311223344 /* Models/DataModels.swift */,
+				200000000000000411223344 /* Views/RosterView.swift */,
+				200000000000000511223344 /* Views/CourtView.swift */,
+				200000000000000611223344 /* Views/PlaybookView.swift */,
+				200000000000000711223344 /* Views/AnimatedCourtView.swift */,
+				200000000000000811223344 /* Views/PracticeView.swift */,
+				200000000000000911223344 /* Views/GamesView.swift */,
+				200000000000000A11223344 /* Views/AICoachChatView.swift */,
+			);
+			path = PoliMiCoach;
+			sourceTree = "<group>";
+		};
+		000000040000000311223344 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				000000020000000111223344 /* PoliMiCoach.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		000000050000000111223344 /* PoliMiCoach */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 000000060000000111223344 /* Build configuration list for PBXNativeTarget "PoliMiCoach" */;
+			buildPhases = (
+				000000070000000111223344 /* Sources */,
+				000000030000000111223344 /* Frameworks */,
+				000000080000000111223344 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = PoliMiCoach;
+			productName = PoliMiCoach;
+			productReference = 000000020000000111223344 /* PoliMiCoach.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		000000090000000111223344 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					000000050000000111223344 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+				};
+			};
+			buildConfigurationList = 0000000A0000000111223344 /* Build configuration list for PBXProject "PoliMiCoach" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 000000040000000111223344;
+			productRefGroup = 000000040000000311223344 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				000000050000000111223344 /* PoliMiCoach */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		000000080000000111223344 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				000000080000009911223344 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		000000070000000111223344 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				100000000000000111223344 /* PoliMiCoachApp.swift in Sources */,
+				100000000000000211223344 /* ContentView.swift in Sources */,
+				100000000000000311223344 /* Models/DataModels.swift in Sources */,
+				100000000000000411223344 /* Views/RosterView.swift in Sources */,
+				100000000000000511223344 /* Views/CourtView.swift in Sources */,
+				100000000000000611223344 /* Views/PlaybookView.swift in Sources */,
+				100000000000000711223344 /* Views/AnimatedCourtView.swift in Sources */,
+				100000000000000811223344 /* Views/PracticeView.swift in Sources */,
+				100000000000000911223344 /* Views/GamesView.swift in Sources */,
+				100000000000000A11223344 /* Views/AICoachChatView.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		0000000B0000000111223344 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		0000000B0000000211223344 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_OPTIMIZATION_LEVEL = s;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		0000000C0000000111223344 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				DEVELOPMENT_TEAM = PJ3X6VV3S9;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = PolimiticAPP;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = it.polimi.basket.PoliMiCoach;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		0000000C0000000211223344 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_ASSET_PATHS = "";
+				DEVELOPMENT_TEAM = PJ3X6VV3S9;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = PolimiticAPP;
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = it.polimi.basket.PoliMiCoach;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		000000060000000111223344 /* Build configuration list for PBXNativeTarget "PoliMiCoach" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0000000C0000000111223344 /* Debug */,
+				0000000C0000000211223344 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0000000A0000000111223344 /* Build configuration list for PBXProject "PoliMiCoach" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0000000B0000000111223344 /* Debug */,
+				0000000B0000000211223344 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 000000090000000111223344 /* Project object */;
+}
