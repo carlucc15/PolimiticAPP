@@ -74,6 +74,24 @@ struct PracticeView: View {
                                 .padding(.horizontal)
                             }
                             
+                            // 1.5. Sezione Coach in Partita Live (Bestemmie & Falli Tecnici — modificabili solo live)
+                            if let match = currentMatch {
+                                ForEach(match.coachStats) { coach in
+                                    LiveCoachCard(
+                                        coach: coach,
+                                        isLocked: isMatchLocked,
+                                        onAdjustBestemmie: { delta in
+                                            guard !isMatchLocked else { return }
+                                            dataStore.adjustCoachStatInSelectedMatch(name: coach.name, bestemmieDelta: delta)
+                                        },
+                                        onAdjustTechFoul: { delta in
+                                            guard !isMatchLocked else { return }
+                                            dataStore.adjustCoachStatInSelectedMatch(name: coach.name, technicalFoulsDelta: delta)
+                                        }
+                                    )
+                                }
+                            }
+                            
                             // 2. Card Grandi per ciascuna delle 12 giocatrici in ordine di numero
                             ForEach(active12Players) { player in
                                 LargeLivePlayerCard(
@@ -479,6 +497,127 @@ struct PracticeView: View {
                 .padding(.horizontal)
             }
         }
+    }
+}
+
+// MARK: - Scheda Coach per Partita Live & Modifica Post-Partita (Bestemmie & Falli Tecnici)
+struct LiveCoachCard: View {
+    let coach: CoachStat
+    let isLocked: Bool
+    let onAdjustBestemmie: (Int) -> Void
+    let onAdjustTechFoul: (Int) -> Void
+    
+    var isCarlo: Bool {
+        coach.name.lowercased().contains("carlo")
+    }
+    
+    var body: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 12) {
+                Text(isCarlo ? "CS" : "NC")
+                    .font(.system(size: 16, weight: .black, design: .monospaced))
+                    .frame(width: 44, height: 44)
+                    .background((isCarlo ? Color.blue : Color.orange).opacity(0.25))
+                    .foregroundColor(isCarlo ? .cyan : .orange)
+                    .clipShape(Circle())
+                
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(coach.name)
+                        .font(.system(size: 17, weight: .bold, design: .rounded))
+                        .foregroundColor(.primary)
+                    Text("Coach")
+                        .font(.system(size: 12, weight: .semibold, design: .rounded))
+                        .foregroundColor(isCarlo ? .cyan : .orange)
+                }
+                Spacer()
+            }
+            
+            HStack(spacing: 10) {
+                VStack(spacing: 8) {
+                    Text("BESTEMMIE")
+                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .foregroundColor(.red)
+                    Text("\(coach.bestemmie)")
+                        .font(.system(size: 22, weight: .bold, design: .monospaced))
+                        .foregroundColor(.primary)
+                    if !isLocked {
+                        HStack(spacing: 6) {
+                            Button(action: { onAdjustBestemmie(-1) }) {
+                                Image(systemName: "minus")
+                                    .font(.system(size: 11, weight: .bold))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 7)
+                                    .background(Color.primary.opacity(0.08))
+                                    .foregroundColor(coach.bestemmie > 0 ? .primary : .secondary.opacity(0.35))
+                                    .clipShape(Capsule())
+                            }
+                            .disabled(coach.bestemmie == 0)
+                            
+                            Button(action: { onAdjustBestemmie(1) }) {
+                                Image(systemName: "plus")
+                                    .font(.system(size: 11, weight: .bold))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 7)
+                                    .background(Color.red.opacity(0.20))
+                                    .foregroundColor(.red)
+                                    .clipShape(Capsule())
+                            }
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+                .padding(.horizontal, 8)
+                .background(Color.primary.opacity(0.04))
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+                
+                VStack(spacing: 8) {
+                    Text("FALLI TECNICI")
+                        .font(.system(size: 10, weight: .bold, design: .rounded))
+                        .foregroundColor(.orange)
+                    Text("\(coach.technicalFouls)")
+                        .font(.system(size: 22, weight: .bold, design: .monospaced))
+                        .foregroundColor(.primary)
+                    if !isLocked {
+                        HStack(spacing: 6) {
+                            Button(action: { onAdjustTechFoul(-1) }) {
+                                Image(systemName: "minus")
+                                    .font(.system(size: 11, weight: .bold))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 7)
+                                    .background(Color.primary.opacity(0.08))
+                                    .foregroundColor(coach.technicalFouls > 0 ? .primary : .secondary.opacity(0.35))
+                                    .clipShape(Capsule())
+                            }
+                            .disabled(coach.technicalFouls == 0)
+                            
+                            Button(action: { onAdjustTechFoul(1) }) {
+                                Image(systemName: "plus")
+                                    .font(.system(size: 11, weight: .bold))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 7)
+                                    .background(Color.orange.opacity(0.20))
+                                    .foregroundColor(.orange)
+                                    .clipShape(Capsule())
+                            }
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 10)
+                .padding(.horizontal, 8)
+                .background(Color.primary.opacity(0.04))
+                .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            }
+        }
+        .padding(14)
+        .background(.ultraThinMaterial)
+        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+        .overlay(
+            RoundedRectangle(cornerRadius: 18, style: .continuous)
+                .stroke((isCarlo ? Color.cyan : Color.orange).opacity(0.25), lineWidth: 1)
+        )
+        .padding(.horizontal)
     }
 }
 

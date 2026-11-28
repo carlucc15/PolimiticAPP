@@ -191,10 +191,9 @@ struct RosterView: View {
     }
 }
 
-// MARK: - Sezione Coach in cima al Roster (Carlo Simone & Niccolò Casoli)
+// MARK: - Sezione Coach in cima al Roster (solo lettura: medie per partita)
 struct CoachesRosterSection: View {
     @ObservedObject private var dataStore = TeamDataStore.shared
-    @ObservedObject private var auth = AuthManager.shared
     
     let coachNames = ["Carlo Simone", "Niccolò Casoli"]
     
@@ -212,6 +211,8 @@ struct CoachesRosterSection: View {
             ForEach(coachNames, id: \.self) { name in
                 let stat = dataStore.totalCoachStat(forName: name)
                 let isCarlo = name.lowercased().contains("carlo")
+                let avgBestemmie = stat.gamesPlayed > 0 ? String(format: "%.1f", Double(stat.bestemmie) / Double(stat.gamesPlayed)) : "0.0"
+                let avgTech = stat.gamesPlayed > 0 ? String(format: "%.1f", Double(stat.technicalFouls) / Double(stat.gamesPlayed)) : "0.0"
                 
                 VStack(spacing: 10) {
                     HStack(spacing: 12) {
@@ -231,94 +232,25 @@ struct CoachesRosterSection: View {
                                 .foregroundColor(isCarlo ? .cyan : .orange)
                         }
                         Spacer()
+                        Text("\(stat.gamesPlayed) G")
+                            .font(.system(size: 12, weight: .bold, design: .monospaced))
+                            .foregroundColor(.secondary)
                     }
                     
                     HStack(spacing: 10) {
-                        // BESTEMMIE
-                        VStack(spacing: 6) {
-                            Text("BESTEMMIE")
-                                .font(.system(size: 9, weight: .bold, design: .rounded))
-                                .foregroundColor(.red)
-                            Text("\(stat.bestemmie)")
-                                .font(.system(size: 21, weight: .black, design: .monospaced))
-                                .foregroundColor(.primary)
-                            if auth.isCoach {
-                                HStack(spacing: 6) {
-                                    Button(action: {
-                                        dataStore.adjustCoachStat(name: name, bestemmieDelta: -1)
-                                    }) {
-                                        Image(systemName: "minus")
-                                            .font(.system(size: 10, weight: .bold))
-                                            .frame(maxWidth: .infinity)
-                                            .padding(.vertical, 5)
-                                            .background(Color.primary.opacity(0.08))
-                                            .foregroundColor(stat.bestemmie > 0 ? .primary : .secondary.opacity(0.35))
-                                            .clipShape(Capsule())
-                                    }
-                                    .disabled(stat.bestemmie == 0)
-                                    
-                                    Button(action: {
-                                        dataStore.adjustCoachStat(name: name, bestemmieDelta: 1)
-                                    }) {
-                                        Image(systemName: "plus")
-                                            .font(.system(size: 10, weight: .bold))
-                                            .frame(maxWidth: .infinity)
-                                            .padding(.vertical, 5)
-                                            .background(Color.red.opacity(0.22))
-                                            .foregroundColor(.red)
-                                            .clipShape(Capsule())
-                                    }
-                                }
-                            }
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 9)
-                        .padding(.horizontal, 8)
-                        .background(Color.primary.opacity(0.05))
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        LargeRosterStatBox(
+                            title: "BESTEMMIE / G",
+                            value: avgBestemmie,
+                            subtitle: "\(stat.bestemmie) tot",
+                            accent: .red
+                        )
                         
-                        // FALLI TECNICI
-                        VStack(spacing: 6) {
-                            Text("FALLI TECNICI")
-                                .font(.system(size: 9, weight: .bold, design: .rounded))
-                                .foregroundColor(.orange)
-                            Text("\(stat.technicalFouls)")
-                                .font(.system(size: 21, weight: .black, design: .monospaced))
-                                .foregroundColor(.primary)
-                            if auth.isCoach {
-                                HStack(spacing: 6) {
-                                    Button(action: {
-                                        dataStore.adjustCoachStat(name: name, technicalFoulsDelta: -1)
-                                    }) {
-                                        Image(systemName: "minus")
-                                            .font(.system(size: 10, weight: .bold))
-                                            .frame(maxWidth: .infinity)
-                                            .padding(.vertical, 5)
-                                            .background(Color.primary.opacity(0.08))
-                                            .foregroundColor(stat.technicalFouls > 0 ? .primary : .secondary.opacity(0.35))
-                                            .clipShape(Capsule())
-                                    }
-                                    .disabled(stat.technicalFouls == 0)
-                                    
-                                    Button(action: {
-                                        dataStore.adjustCoachStat(name: name, technicalFoulsDelta: 1)
-                                    }) {
-                                        Image(systemName: "plus")
-                                            .font(.system(size: 10, weight: .bold))
-                                            .frame(maxWidth: .infinity)
-                                            .padding(.vertical, 5)
-                                            .background(Color.orange.opacity(0.22))
-                                            .foregroundColor(.orange)
-                                            .clipShape(Capsule())
-                                    }
-                                }
-                            }
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 9)
-                        .padding(.horizontal, 8)
-                        .background(Color.primary.opacity(0.05))
-                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        LargeRosterStatBox(
+                            title: "FALLI TECNICI / G",
+                            value: avgTech,
+                            subtitle: "\(stat.technicalFouls) tot",
+                            accent: .orange
+                        )
                     }
                 }
                 .padding(14)

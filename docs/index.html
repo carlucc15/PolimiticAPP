@@ -416,28 +416,37 @@
     }
 
     function totalCoachStat(coachName) {
-      let b = 0, tf = 0;
+      let b = 0, tf = 0, gp = 0;
       matches.forEach(m => {
+        if (isForfeitWin(m)) return; // Esclude 20-0 a tavolino
+        let cb = 0, ctf = 0;
         if (Array.isArray(m.coachStats)) {
           const c = m.coachStats.find(x => x.name === coachName);
           if (c) {
-            b += (c.bestemmie || 0);
-            tf += (c.technicalFouls || 0);
+            cb = c.bestemmie || 0;
+            ctf = c.technicalFouls || 0;
           }
         }
+        b += cb;
+        tf += ctf;
+        const hasMatchActivity = m.isCompleted || (m.polimiScore !== null && m.opponentScore !== null) ||
+          (Array.isArray(m.playerStats) && m.playerStats.some(p => (p.points || 0) + p.freeThrowsMade + p.freeThrowsMissed + p.rebounds + p.fouls > 0));
+        if (cb > 0 || ctf > 0 || hasMatchActivity) gp++;
       });
-      return { name: coachName, bestemmie: b, technicalFouls: tf };
+      return { name: coachName, bestemmie: b, technicalFouls: tf, gp };
     }
 
-    function adjustCoachStat(coachName, field, delta) {
-      if (userRole !== "coach" || matches.length === 0) return;
-      if (!Array.isArray(matches[0].coachStats) || matches[0].coachStats.length === 0) {
-        matches[0].coachStats = JSON.parse(JSON.stringify(DEFAULT_COACH_STATS));
+    function adjustCoachStatInMatch(mIdx, coachName, field, delta, checkLock = true) {
+      if (userRole !== "coach" || !matches[mIdx]) return;
+      const m = matches[mIdx];
+      if (checkLock && m.polimiScore !== null && m.opponentScore !== null) return;
+      if (!Array.isArray(m.coachStats) || m.coachStats.length === 0) {
+        m.coachStats = JSON.parse(JSON.stringify(DEFAULT_COACH_STATS));
       }
-      let c = matches[0].coachStats.find(x => x.name === coachName);
+      let c = m.coachStats.find(x => x.name === coachName);
       if (!c) {
         c = { name: coachName, bestemmie: 0, technicalFouls: 0 };
-        matches[0].coachStats.push(c);
+        m.coachStats.push(c);
       }
       if (field === "bestemmie") c.bestemmie = Math.max(0, (c.bestemmie || 0) + delta);
       if (field === "technicalFouls") c.technicalFouls = Math.max(0, (c.technicalFouls || 0) + delta);
@@ -1013,14 +1022,15 @@
       let mainHtml = "";
       if (currentTab === 0) {
         function renderCoachesSection() {
-          let html = `<div class="section-kicker">COACH</div>`;
+          let html = `<div class="section-kicker">COACH (MEDIE / PARTITA)</div>`;
           AVAILABLE_COACHES.forEach(cName => {
             const st = totalCoachStat(cName);
+            const avgB = st.gp > 0 ? (st.bestemmie / st.gp).toFixed(1) : "0.0";
+            const avgTf = st.gp > 0 ? (st.technicalFouls / st.gp).toFixed(1) : "0.0";
             const isCarlo = cName.toLowerCase().includes("carlo");
             const initials = isCarlo ? "CS" : "NC";
             const accentColor = isCarlo ? "#7dd3fc" : "#fdba74";
             const badgeBg = isCarlo ? "rgba(56,189,248,0.22)" : "rgba(251,146,60,0.22)";
-            const safeName = cName.replace(/'/g, "\\'");
             html += `
               <div class="card" style="border-color:${isCarlo ? 'rgba(125,211,252,0.28)' : 'rgba(251,146,60,0.28)'}">
                 <div class="player-header" style="margin-bottom:10px">
@@ -1029,25 +1039,18 @@
                     <h3 style="font-size:17px">${cName}</h3>
                     <p style="color:${accentColor};font-weight:700">Coach</p>
                   </div>
+                  <span style="font-size:12px;font-weight:800;color:var(--text-secondary)">${st.gp} G</span>
                 </div>
                 <div class="stats-grid-2">
                   <div class="stat-box">
-                    <div class="label" style="color:#f87171">BESTEMMIE</div>
-                    <div class="val">${st.bestemmie}</div>
-                    ${isCoach ? `
-                    <div class="btn-row" style="margin-top:6px">
-                      <button class="mini-btn btn-neutral" onclick="adjustCoachStat('${safeName}','bestemmie',-1)">−</button>
-                      <button class="mini-btn" style="background:rgba(239,68,68,0.28);color:#fca5a5" onclick="adjustCoachStat('${safeName}','bestemmie',1)">+</button>
-                    </div>` : ''}
+                    <div class="label" style="color:#f87171">BESTEMMIE / G</div>
+                    <div class="val">${avgB}</div>
+                    <div class="sub">${st.bestemmie} tot</div>
                   </div>
                   <div class="stat-box">
-                    <div class="label" style="color:var(--accent-orange)">FALLI TECNICI</div>
-                    <div class="val">${st.technicalFouls}</div>
-                    ${isCoach ? `
-                    <div class="btn-row" style="margin-top:6px">
-                      <button class="mini-btn btn-neutral" onclick="adjustCoachStat('${safeName}','technicalFouls',-1)">−</button>
-                      <button class="mini-btn btn-orange" onclick="adjustCoachStat('${safeName}','technicalFouls',1)">+</button>
-                    </div>` : ''}
+                    <div class="label" style="color:var(--accent-orange)">FALLI TECNICI / G</div>
+                    <div class="val">${avgTf}</div>
+                    <div class="sub">${st.technicalFouls} tot</div>
                   </div>
                 </div>
               </div>`;
@@ -1337,6 +1340,41 @@
             ${lockedBanner}
           </div>`;
 
+        (m.coachStats || DEFAULT_COACH_STATS).forEach(c => {
+          const isCarlo = c.name.toLowerCase().includes("carlo");
+          const safeName = c.name.replace(/'/g, "\\'");
+          mainHtml += `
+            <div class="card" style="border-color:${isCarlo ? 'rgba(125,211,252,0.28)' : 'rgba(251,146,60,0.28)'}">
+              <div class="player-header" style="margin-bottom:10px">
+                <div class="num-circle" style="width:44px;height:44px;font-size:15px;background:${isCarlo ? 'rgba(56,189,248,0.22)' : 'rgba(251,146,60,0.22)'};color:${isCarlo ? '#7dd3fc' : '#fdba74'}">${isCarlo ? 'CS' : 'NC'}</div>
+                <div class="player-title">
+                  <h3 style="font-size:17px">${c.name}</h3>
+                  <p style="color:${isCarlo ? '#7dd3fc' : '#fdba74'};font-weight:700">Coach</p>
+                </div>
+              </div>
+              <div class="stats-grid-2">
+                <div class="stat-box">
+                  <div class="label" style="color:#f87171">BESTEMMIE</div>
+                  <div class="val">${c.bestemmie || 0}</div>
+                  ${isLocked ? '' : `
+                  <div class="btn-row" style="margin-top:6px">
+                    <button class="mini-btn btn-neutral" onclick="adjustCoachStatInMatch(${selectedMatchIndex},'${safeName}','bestemmie',-1,true)">−</button>
+                    <button class="mini-btn" style="background:rgba(239,68,68,0.28);color:#fca5a5" onclick="adjustCoachStatInMatch(${selectedMatchIndex},'${safeName}','bestemmie',1,true)">+</button>
+                  </div>`}
+                </div>
+                <div class="stat-box">
+                  <div class="label" style="color:var(--accent-orange)">FALLI TECNICI</div>
+                  <div class="val">${c.technicalFouls || 0}</div>
+                  ${isLocked ? '' : `
+                  <div class="btn-row" style="margin-top:6px">
+                    <button class="mini-btn btn-neutral" onclick="adjustCoachStatInMatch(${selectedMatchIndex},'${safeName}','technicalFouls',-1,true)">−</button>
+                    <button class="mini-btn btn-orange" onclick="adjustCoachStatInMatch(${selectedMatchIndex},'${safeName}','technicalFouls',1,true)">+</button>
+                  </div>`}
+                </div>
+              </div>
+            </div>`;
+        });
+
         m.playerStats.forEach(p => {
           if (!m.convocateNumbers.includes(p.number)) return;
           const ftA = p.freeThrowsMade + p.freeThrowsMissed;
@@ -1490,6 +1528,38 @@
           let statsTableOrEditor = "";
           if (isCoach && isEditingCalendarStats) {
             let editorCards = "";
+            (m.coachStats || DEFAULT_COACH_STATS).forEach(c => {
+              const isCarlo = c.name.toLowerCase().includes("carlo");
+              const safeName = c.name.replace(/'/g, "\\'");
+              editorCards += `
+                <div class="card" style="border-color:${isCarlo ? 'rgba(125,211,252,0.28)' : 'rgba(251,146,60,0.28)'}">
+                  <div class="player-header" style="margin-bottom:10px">
+                    <div class="num-circle" style="width:40px;height:40px;font-size:14px;background:${isCarlo ? 'rgba(56,189,248,0.22)' : 'rgba(251,146,60,0.22)'};color:${isCarlo ? '#7dd3fc' : '#fdba74'}">${isCarlo ? 'CS' : 'NC'}</div>
+                    <div class="player-title">
+                      <h3 style="font-size:16px">${c.name}</h3>
+                      <p style="color:${isCarlo ? '#7dd3fc' : '#fdba74'};font-weight:700">Coach</p>
+                    </div>
+                  </div>
+                  <div class="stats-grid-2">
+                    <div class="stat-box">
+                      <div class="label" style="color:#f87171">BESTEMMIE</div>
+                      <div class="val">${c.bestemmie || 0}</div>
+                      <div class="btn-row" style="margin-top:6px">
+                        <button class="mini-btn btn-neutral" onclick="adjustCoachStatInMatch(${selectedCalendarDetailIndex},'${safeName}','bestemmie',-1,false)">−</button>
+                        <button class="mini-btn" style="background:rgba(239,68,68,0.28);color:#fca5a5" onclick="adjustCoachStatInMatch(${selectedCalendarDetailIndex},'${safeName}','bestemmie',1,false)">+</button>
+                      </div>
+                    </div>
+                    <div class="stat-box">
+                      <div class="label" style="color:var(--accent-orange)">FALLI TECNICI</div>
+                      <div class="val">${c.technicalFouls || 0}</div>
+                      <div class="btn-row" style="margin-top:6px">
+                        <button class="mini-btn btn-neutral" onclick="adjustCoachStatInMatch(${selectedCalendarDetailIndex},'${safeName}','technicalFouls',-1,false)">−</button>
+                        <button class="mini-btn btn-orange" onclick="adjustCoachStatInMatch(${selectedCalendarDetailIndex},'${safeName}','technicalFouls',1,false)">+</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>`;
+            });
             m.playerStats.forEach(p => {
               if (!m.convocateNumbers.includes(p.number)) return;
               const ftA = p.freeThrowsMade + p.freeThrowsMissed;

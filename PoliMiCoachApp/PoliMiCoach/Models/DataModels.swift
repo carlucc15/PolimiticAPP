@@ -778,32 +778,44 @@ public final class TeamDataStore: ObservableObject {
         }
     }
     
-    // Statistiche Coach (Bestemmie & Falli Tecnici) — sincronizzate automaticamente sul Cloud
-    public func totalCoachStat(forName name: String) -> CoachStat {
-        var total = CoachStat(name: name)
+    // Statistiche Coach (Bestemmie & Falli Tecnici) — medie per partita (esclude 20-0 a tavolino)
+    public func totalCoachStat(forName name: String) -> (bestemmie: Int, technicalFouls: Int, gamesPlayed: Int) {
+        var b = 0
+        var tf = 0
+        var gp = 0
         for match in matches {
-            if let c = match.coachStats.first(where: { $0.name == name }) {
-                total.bestemmie += c.bestemmie
-                total.technicalFouls += c.technicalFouls
+            if match.isForfeitWin { continue }
+            let c = match.coachStats.first(where: { $0.name == name })
+            let cb = c?.bestemmie ?? 0
+            let ctf = c?.technicalFouls ?? 0
+            b += cb
+            tf += ctf
+            if cb > 0 || ctf > 0 || match.hasRecordedStats {
+                gp += 1
             }
         }
-        return total
+        return (b, tf, gp)
     }
     
-    public func adjustCoachStat(name: String, bestemmieDelta: Int = 0, technicalFoulsDelta: Int = 0) {
-        guard !matches.isEmpty else { return }
-        if matches[0].coachStats.isEmpty {
-            matches[0].coachStats = CoachStat.defaultCoaches
+    public func adjustCoachStatInSelectedMatch(name: String, bestemmieDelta: Int = 0, technicalFoulsDelta: Int = 0) {
+        guard let mIdx = currentLiveMatchIndex else { return }
+        adjustCoachStat(matchID: matches[mIdx].id, name: name, bestemmieDelta: bestemmieDelta, technicalFoulsDelta: technicalFoulsDelta)
+    }
+    
+    public func adjustCoachStat(matchID: UUID, name: String, bestemmieDelta: Int = 0, technicalFoulsDelta: Int = 0) {
+        guard let mIdx = matches.firstIndex(where: { $0.id == matchID }) else { return }
+        if matches[mIdx].coachStats.isEmpty {
+            matches[mIdx].coachStats = CoachStat.defaultCoaches
         }
-        if let idx = matches[0].coachStats.firstIndex(where: { $0.name == name }) {
+        if let idx = matches[mIdx].coachStats.firstIndex(where: { $0.name == name }) {
             if bestemmieDelta != 0 {
-                matches[0].coachStats[idx].bestemmie = max(0, matches[0].coachStats[idx].bestemmie + bestemmieDelta)
+                matches[mIdx].coachStats[idx].bestemmie = max(0, matches[mIdx].coachStats[idx].bestemmie + bestemmieDelta)
             }
             if technicalFoulsDelta != 0 {
-                matches[0].coachStats[idx].technicalFouls = max(0, matches[0].coachStats[idx].technicalFouls + technicalFoulsDelta)
+                matches[mIdx].coachStats[idx].technicalFouls = max(0, matches[mIdx].coachStats[idx].technicalFouls + technicalFoulsDelta)
             }
         } else {
-            matches[0].coachStats.append(CoachStat(
+            matches[mIdx].coachStats.append(CoachStat(
                 name: name,
                 bestemmie: max(0, bestemmieDelta),
                 technicalFouls: max(0, technicalFoulsDelta)

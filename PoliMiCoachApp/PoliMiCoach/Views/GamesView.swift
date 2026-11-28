@@ -533,6 +533,20 @@ struct PostMatchEditSheet: View {
                             .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
                             .padding(.horizontal)
                             
+                            // 1.5. Modifica Statistiche Coach (Bestemmie & Falli Tecnici)
+                            ForEach(match.coachStats) { coach in
+                                LiveCoachCard(
+                                    coach: coach,
+                                    isLocked: false,
+                                    onAdjustBestemmie: { delta in
+                                        dataStore.adjustCoachStat(matchID: match.id, name: coach.name, bestemmieDelta: delta)
+                                    },
+                                    onAdjustTechFoul: { delta in
+                                        dataStore.adjustCoachStat(matchID: match.id, name: coach.name, technicalFoulsDelta: delta)
+                                    }
+                                )
+                            }
+                            
                             // 2. Modifica Statistiche per ogni Giocatrice
                             let convocate = match.playerStats
                                 .filter { match.convocateNumbers.contains($0.number) }
