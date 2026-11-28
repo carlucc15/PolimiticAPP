@@ -181,6 +181,7 @@ struct MatchStatsDetailView: View {
     @ObservedObject private var dataStore = TeamDataStore.shared
     @ObservedObject private var auth = AuthManager.shared
     @State private var newCommentText: String = ""
+    @State private var showingPostMatchEditor: Bool = false
     
     var match: GameMatch? {
         dataStore.matches.first(where: { $0.id == matchID })
@@ -234,6 +235,25 @@ struct MatchStatsDetailView: View {
                                         .background((won ? Color.green : Color.red).opacity(0.18))
                                         .foregroundColor(won ? .green : .red)
                                         .clipShape(Capsule())
+                                }
+                                
+                                // Tasto Modifica Post-Partita (solo Coach, quando la gara è conclusa)
+                                if auth.isCoach {
+                                    Button(action: {
+                                        showingPostMatchEditor = true
+                                    }) {
+                                        HStack(spacing: 6) {
+                                            Image(systemName: "pencil.circle.fill")
+                                            Text("Modifica Statistiche & Risultato")
+                                        }
+                                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                                        .frame(maxWidth: .infinity)
+                                        .padding(.vertical, 10)
+                                        .background(Color.cyan.opacity(0.20))
+                                        .foregroundColor(.cyan)
+                                        .clipShape(Capsule())
+                                    }
+                                    .padding(.top, 4)
                                 }
                             }
                         }
@@ -369,12 +389,14 @@ struct MatchStatsDetailView: View {
                             HStack {
                                 Text("GIOCATRICE")
                                     .frame(maxWidth: .infinity, alignment: .leading)
-                                Text("TL (S/T)")
-                                    .frame(width: 68, alignment: .trailing)
-                                Text("RIMB")
-                                    .frame(width: 52, alignment: .trailing)
-                                Text("FALLI")
-                                    .frame(width: 52, alignment: .trailing)
+                                Text("PTS")
+                                    .frame(width: 38, alignment: .trailing)
+                                Text("TL")
+                                    .frame(width: 48, alignment: .trailing)
+                                Text("R")
+                                    .frame(width: 32, alignment: .trailing)
+                                Text("F")
+                                    .frame(width: 32, alignment: .trailing)
                             }
                             .font(.system(size: 10, weight: .bold, design: .rounded))
                             .foregroundColor(.secondary)
@@ -400,20 +422,25 @@ struct MatchStatsDetailView: View {
                                     }
                                     .frame(maxWidth: .infinity, alignment: .leading)
                                     
+                                    Text("\(p.points)")
+                                        .font(.system(size: 13, weight: .bold, design: .monospaced))
+                                        .foregroundColor(.yellow)
+                                        .frame(width: 38, alignment: .trailing)
+                                    
                                     Text("\(p.freeThrowsMade)/\(p.freeThrowsAttempted)")
                                         .font(.system(size: 13, weight: .semibold, design: .monospaced))
                                         .foregroundColor(.teal)
-                                        .frame(width: 68, alignment: .trailing)
+                                        .frame(width: 48, alignment: .trailing)
                                     
                                     Text("\(p.rebounds)")
                                         .font(.system(size: 13, weight: .semibold, design: .monospaced))
                                         .foregroundColor(.blue)
-                                        .frame(width: 52, alignment: .trailing)
+                                        .frame(width: 32, alignment: .trailing)
                                     
                                     Text("\(p.fouls)")
                                         .font(.system(size: 13, weight: .semibold, design: .monospaced))
                                         .foregroundColor(p.fouls >= 4 ? .red : .orange)
-                                        .frame(width: 52, alignment: .trailing)
+                                        .frame(width: 32, alignment: .trailing)
                                 }
                                 .padding(.horizontal, 14)
                                 .padding(.vertical, 10)
@@ -434,6 +461,130 @@ struct MatchStatsDetailView: View {
         }
         .navigationTitle(match.map { "vs \($0.opponent)" } ?? "Dettaglio Gara")
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(isPresented: $showingPostMatchEditor) {
+            PostMatchEditSheet(matchID: matchID)
+        }
+    }
+}
+
+// MARK: - Sheet Modifica Post-Partita dal Calendario (solo Coach)
+struct PostMatchEditSheet: View {
+    let matchID: UUID
+    @ObservedObject private var dataStore = TeamDataStore.shared
+    @Environment(\.dismiss) private var dismiss
+    
+    @State private var polimiScoreText: String = ""
+    @State private var opponentScoreText: String = ""
+    
+    var match: GameMatch? {
+        dataStore.matches.first(where: { $0.id == matchID })
+    }
+    
+    var body: some View {
+        NavigationStack {
+            ZStack {
+                PoliMiPageBackground()
+                
+                if let match = match {
+                    ScrollView {
+                        VStack(spacing: 14) {
+                            // 1. Modifica Risultato Finale
+                            VStack(alignment: .leading, spacing: 10) {
+                                Text("RISULTATO FINALE")
+                                    .font(.system(size: 11, weight: .bold, design: .rounded))
+                                    .foregroundColor(.secondary)
+                                    .tracking(0.8)
+                                
+                                HStack(spacing: 12) {
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text("POLITECNICO")
+                                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                                            .foregroundColor(.cyan)
+                                        TextField("0", text: $polimiScoreText)
+                                            .keyboardType(.numberPad)
+                                            .font(.system(size: 22, weight: .bold, design: .monospaced))
+                                            .multilineTextAlignment(.center)
+                                            .padding(.vertical, 8)
+                                            .background(Color.primary.opacity(0.08))
+                                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                    }
+                                    
+                                    Text("—")
+                                        .font(.title3)
+                                        .foregroundColor(.secondary)
+                                        .padding(.top, 14)
+                                    
+                                    VStack(alignment: .leading, spacing: 4) {
+                                        Text(match.opponent.uppercased())
+                                            .font(.system(size: 10, weight: .bold, design: .rounded))
+                                            .foregroundColor(.orange)
+                                        TextField("0", text: $opponentScoreText)
+                                            .keyboardType(.numberPad)
+                                            .font(.system(size: 22, weight: .bold, design: .monospaced))
+                                            .multilineTextAlignment(.center)
+                                            .padding(.vertical, 8)
+                                            .background(Color.primary.opacity(0.08))
+                                            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
+                                    }
+                                }
+                            }
+                            .padding(16)
+                            .background(.ultraThinMaterial)
+                            .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                            .padding(.horizontal)
+                            
+                            // 2. Modifica Statistiche per ogni Giocatrice
+                            let convocate = match.playerStats
+                                .filter { match.convocateNumbers.contains($0.number) }
+                                .sorted { $0.number < $1.number }
+                            
+                            ForEach(convocate) { player in
+                                LargeLivePlayerCard(
+                                    player: player,
+                                    isLocked: false,
+                                    onSetPoints: { pts in
+                                        dataStore.setPoints(matchID: match.id, playerNumber: player.number, points: pts)
+                                    },
+                                    onAdjustFTMade: { delta in
+                                        dataStore.adjustStat(matchID: match.id, playerNumber: player.number, ftMadeDelta: delta)
+                                    },
+                                    onAdjustFTMissed: { delta in
+                                        dataStore.adjustStat(matchID: match.id, playerNumber: player.number, ftMissedDelta: delta)
+                                    },
+                                    onAdjustRebound: { delta in
+                                        dataStore.adjustStat(matchID: match.id, playerNumber: player.number, reboundDelta: delta)
+                                    },
+                                    onAdjustFoul: { delta in
+                                        dataStore.adjustStat(matchID: match.id, playerNumber: player.number, foulDelta: delta)
+                                    },
+                                    onOpenEditSheet: {}
+                                )
+                            }
+                        }
+                        .padding(.vertical, 12)
+                    }
+                }
+            }
+            .navigationTitle("Modifica Post-Partita")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Salva e Chiudi") {
+                        if let p = Int(polimiScoreText), let o = Int(opponentScoreText) {
+                            dataStore.updateFinalScore(matchID: matchID, polimiScore: p, opponentScore: o)
+                        }
+                        dismiss()
+                    }
+                    .bold()
+                }
+            }
+            .onAppear {
+                if let m = match {
+                    polimiScoreText = m.polimiScore.map { "\($0)" } ?? ""
+                    opponentScoreText = m.opponentScore.map { "\($0)" } ?? ""
+                }
+            }
+        }
     }
 }
 

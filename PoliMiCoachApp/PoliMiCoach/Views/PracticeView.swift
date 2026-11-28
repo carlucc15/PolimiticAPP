@@ -546,44 +546,57 @@ struct LargeLivePlayerCard: View {
             }
             .buttonStyle(.plain)
             
-            // Riga PUNTI: numero diretto da inserire in partita live (sola lettura se bloccata)
+            // Riga PUNTI: tasti rapidi +2, +3, -1 (+1 automatico quando segna un Tiro Libero)
             HStack(spacing: 10) {
-                Text("PUNTI")
-                    .font(.system(size: 11, weight: .bold, design: .rounded))
-                    .foregroundColor(.yellow)
-                    .tracking(0.6)
+                HStack(spacing: 6) {
+                    Text("PUNTI")
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .foregroundColor(.yellow)
+                        .tracking(0.6)
+                    Text("\(player.points)")
+                        .font(.system(size: 22, weight: .black, design: .monospaced))
+                        .foregroundColor(.primary)
+                }
                 
                 Spacer()
                 
-                if isLocked {
-                    Text("\(player.points) PTS")
-                        .font(.system(size: 18, weight: .black, design: .monospaced))
-                        .foregroundColor(.primary)
+                if !isLocked {
+                    HStack(spacing: 6) {
+                        Button(action: { onSetPoints(max(0, player.points - 1)) }) {
+                            Text("-1")
+                                .font(.system(size: 12, weight: .bold, design: .rounded))
+                                .padding(.horizontal, 11)
+                                .padding(.vertical, 7)
+                                .background(Color.primary.opacity(0.08))
+                                .foregroundColor(player.points > 0 ? .primary : .secondary.opacity(0.35))
+                                .clipShape(Capsule())
+                        }
+                        .disabled(player.points == 0)
+                        
+                        Button(action: { onSetPoints(player.points + 2) }) {
+                            Text("+2")
+                                .font(.system(size: 13, weight: .black, design: .rounded))
+                                .padding(.horizontal, 13)
+                                .padding(.vertical, 7)
+                                .background(Color.yellow.opacity(0.22))
+                                .foregroundColor(.yellow)
+                                .clipShape(Capsule())
+                        }
+                        
+                        Button(action: { onSetPoints(player.points + 3) }) {
+                            Text("+3")
+                                .font(.system(size: 13, weight: .black, design: .rounded))
+                                .padding(.horizontal, 13)
+                                .padding(.vertical, 7)
+                                .background(Color.green.opacity(0.22))
+                                .foregroundColor(.green)
+                                .clipShape(Capsule())
+                        }
+                    }
                 } else {
-                    TextField("0", text: $pointsText)
-                        .keyboardType(.numberPad)
-                        .font(.system(size: 18, weight: .bold, design: .monospaced))
-                        .multilineTextAlignment(.center)
-                        .frame(width: 72, height: 34)
-                        .background(Color.primary.opacity(0.08))
-                        .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-                        .onAppear {
-                            pointsText = player.points > 0 ? "\(player.points)" : ""
-                        }
-                        .onChange(of: player.points) {
-                            let expected = player.points > 0 ? "\(player.points)" : ""
-                            if pointsText != expected {
-                                pointsText = expected
-                            }
-                        }
-                        .onChange(of: pointsText) {
-                            let filtered = pointsText.filter { $0.isNumber }
-                            if filtered != pointsText { pointsText = filtered }
-                            let val = Int(filtered) ?? 0
-                            if val != player.points {
-                                onSetPoints(val)
-                            }
-                        }
+                    Text("PTS")
+                        .font(.system(size: 11, weight: .bold, design: .rounded))
+                        .foregroundColor(.secondary)
                 }
             }
             .padding(.horizontal, 12)

@@ -421,6 +421,7 @@
     let currentTab = 0; // 0: Statistiche/Roster, 1: Playbook, 2: Partita Live (solo Coach), 3: Calendario
     let showingCompiler = false;
     let selectedCalendarDetailIndex = null;
+    let isEditingCalendarStats = false;
     let selectedPlayerDetailNumber = null;
     let loginError = false;
     let hasPendingLocalPush = false;
@@ -721,8 +722,51 @@
       if (userRole === "coach" && idx === 4) return;  // Coach AI visibile solo alle giocatrici
       currentTab = idx;
       selectedCalendarDetailIndex = null;
+      isEditingCalendarStats = false;
       selectedPlayerDetailNumber = null;
       render();
+    }
+
+    function adjustMatchStat(mIdx, playerNumber, field, delta) {
+      if (userRole !== "coach") return;
+      const m = matches[mIdx];
+      const p = m.playerStats.find(x => x.number === playerNumber);
+      if (!p) return;
+      if (field === "points") p.points = Math.max(0, (p.points || 0) + delta);
+      if (field === "ftMade") {
+        const oldMade = p.freeThrowsMade;
+        const newMade = Math.max(0, oldMade + delta);
+        p.freeThrowsMade = newMade;
+        p.points = Math.max(0, (p.points || 0) + (newMade - oldMade));
+      }
+      if (field === "ftMissed") p.freeThrowsMissed = Math.max(0, p.freeThrowsMissed + delta);
+      if (field === "rebounds") p.rebounds = Math.max(0, p.rebounds + delta);
+      if (field === "fouls") p.fouls = Math.min(5, Math.max(0, p.fouls + delta));
+      saveLocalAndPush();
+    }
+
+    function setMatchPlayerPoints(mIdx, playerNumber, rawVal) {
+      if (userRole !== "coach") return;
+      const m = matches[mIdx];
+      const p = m.playerStats.find(x => x.number === playerNumber);
+      if (!p) return;
+      p.points = Math.max(0, parseInt(rawVal, 10) || 0);
+      localStorage.setItem("PoliMi_CalendarMatches_v6", JSON.stringify(matches));
+      hasPendingLocalPush = true;
+      pushToCloud();
+    }
+
+    function saveCalendarEditedScore(mIdx) {
+      if (userRole !== "coach") return;
+      const pVal = parseInt(document.getElementById("cal-poli-score").value, 10);
+      const oVal = parseInt(document.getElementById("cal-opp-score").value, 10);
+      if (!isNaN(pVal) && !isNaN(oVal)) {
+        matches[mIdx].polimiScore = Math.max(0, pVal);
+        matches[mIdx].opponentScore = Math.max(0, oVal);
+        matches[mIdx].isCompleted = true;
+      }
+      isEditingCalendarStats = false;
+      saveLocalAndPush();
     }
 
     function adjustStat(playerNumber, field, delta) {
@@ -731,7 +775,13 @@
       if (m.polimiScore !== null && m.opponentScore !== null) return; // Partita conclusa e bloccata
       const p = m.playerStats.find(x => x.number === playerNumber);
       if (!p) return;
-      if (field === "ftMade") p.freeThrowsMade = Math.max(0, p.freeThrowsMade + delta);
+      if (field === "points") p.points = Math.max(0, (p.points || 0) + delta);
+      if (field === "ftMade") {
+        const oldMade = p.freeThrowsMade;
+        const newMade = Math.max(0, oldMade + delta);
+        p.freeThrowsMade = newMade;
+        p.points = Math.max(0, (p.points || 0) + (newMade - oldMade));
+      }
       if (field === "ftMissed") p.freeThrowsMissed = Math.max(0, p.freeThrowsMissed + delta);
       if (field === "rebounds") p.rebounds = Math.max(0, p.rebounds + delta);
       if (field === "fouls") p.fouls = Math.min(5, Math.max(0, p.fouls + delta));
@@ -1214,10 +1264,17 @@
                 <div class="foul-dots">${dots}</div>
               </div>
               <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 12px;margin-bottom:10px;border-radius:14px;background:rgba(0,0,0,0.18);border:1px solid rgba(255,255,255,0.10)">
-                <span style="font-size:11px;font-weight:800;letter-spacing:0.6px;color:var(--accent-yellow)">PUNTI</span>
+                <div style="display:flex;align-items:center;gap:8px">
+                  <span style="font-size:11px;font-weight:800;letter-spacing:0.6px;color:var(--accent-yellow)">PUNTI</span>
+                  <strong style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:21px">${p.points || 0}</strong>
+                </div>
                 ${isLocked
-                  ? `<strong style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:18px">${p.points || 0} PTS</strong>`
-                  : `<input type="number" min="0" inputmode="numeric" value="${p.points || ''}" placeholder="0" onchange="setPlayerPoints(${p.number}, this.value)" style="width:74px;padding:6px 8px;border-radius:10px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.12);color:#fff;font-size:17px;font-weight:800;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;text-align:center" />`}
+                  ? `<span style="font-size:11px;font-weight:700;color:var(--text-secondary)">PTS</span>`
+                  : `<div style="display:flex;gap:6px">
+                      <button class="mini-btn btn-neutral" style="padding:6px 11px;flex:none" onclick="adjustStat(${p.number},'points',-1)">-1</button>
+                      <button class="mini-btn" style="padding:6px 13px;flex:none;background:rgba(250,204,21,0.24);color:#fde047" onclick="adjustStat(${p.number},'points',2)">+2</button>
+                      <button class="mini-btn btn-green" style="padding:6px 13px;flex:none" onclick="adjustStat(${p.number},'points',3)">+3</button>
+                    </div>`}
               </div>
               <div class="stats-grid">
                 <div class="stat-box">
@@ -1331,15 +1388,125 @@
                </div>`
             : "";
 
+          const isConcluded = (m.polimiScore !== null && m.opponentScore !== null);
+          let editPostMatchBlock = "";
+          if (isCoach && isConcluded && !isEditingCalendarStats) {
+            editPostMatchBlock = `<button class="primary-btn" style="width:100%;margin:12px 0 0;background:rgba(56,189,248,0.22);color:#bae6fd;border:1px solid rgba(125,211,252,0.35)" onclick="isEditingCalendarStats=true;render()">✏️ Modifica Statistiche & Risultato</button>`;
+          }
+
+          let statsTableOrEditor = "";
+          if (isCoach && isEditingCalendarStats) {
+            let editorCards = "";
+            m.playerStats.forEach(p => {
+              if (!m.convocateNumbers.includes(p.number)) return;
+              const ftA = p.freeThrowsMade + p.freeThrowsMissed;
+              const pct = ftA > 0 ? Math.round((p.freeThrowsMade / ftA) * 100) : 0;
+              editorCards += `
+                <div class="card">
+                  <div class="player-header" style="margin-bottom:10px">
+                    ${renderPlayerBadge(p.number, "small", false)}
+                    <div class="player-title">
+                      <h3 style="font-size:16px">${p.name}</h3>
+                      <p>${p.primaryRole}</p>
+                    </div>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 12px;margin-bottom:10px;border-radius:12px;background:rgba(0,0,0,0.18)">
+                    <div style="display:flex;align-items:center;gap:8px">
+                      <span style="font-size:11px;font-weight:800;color:var(--accent-yellow)">PUNTI</span>
+                      <strong style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:20px">${p.points || 0}</strong>
+                    </div>
+                    <div style="display:flex;gap:6px">
+                      <button class="mini-btn btn-neutral" style="padding:6px 11px;flex:none" onclick="adjustMatchStat(${selectedCalendarDetailIndex},${p.number},'points',-1)">-1</button>
+                      <button class="mini-btn" style="padding:6px 13px;flex:none;background:rgba(250,204,21,0.24);color:#fde047" onclick="adjustMatchStat(${selectedCalendarDetailIndex},${p.number},'points',2)">+2</button>
+                      <button class="mini-btn btn-green" style="padding:6px 13px;flex:none" onclick="adjustMatchStat(${selectedCalendarDetailIndex},${p.number},'points',3)">+3</button>
+                    </div>
+                  </div>
+                  <div class="stats-grid">
+                    <div class="stat-box">
+                      <div class="label" style="color:var(--accent-teal)">TIRI LIBERI</div>
+                      <div class="val">${p.freeThrowsMade}/${ftA}</div>
+                      <div class="sub">${pct}%</div>
+                      <div class="btn-row">
+                        <button class="mini-btn btn-green" onclick="adjustMatchStat(${selectedCalendarDetailIndex},${p.number},'ftMade',1)">✓ +1</button>
+                        <button class="mini-btn btn-orange" onclick="adjustMatchStat(${selectedCalendarDetailIndex},${p.number},'ftMissed',1)">✕ +1</button>
+                      </div>
+                      <div class="btn-row" style="margin-top:4px">
+                        <button class="mini-btn btn-neutral" onclick="adjustMatchStat(${selectedCalendarDetailIndex},${p.number},'ftMade',-1)">-1 ✓</button>
+                        <button class="mini-btn btn-neutral" onclick="adjustMatchStat(${selectedCalendarDetailIndex},${p.number},'ftMissed',-1)">-1 ✕</button>
+                      </div>
+                    </div>
+                    <div class="stat-box">
+                      <div class="label" style="color:var(--accent-blue)">RIMBALZI</div>
+                      <div class="val">${p.rebounds}</div>
+                      <div class="sub">totali</div>
+                      <div class="btn-row">
+                        <button class="mini-btn btn-neutral" onclick="adjustMatchStat(${selectedCalendarDetailIndex},${p.number},'rebounds',-1)">−</button>
+                        <button class="mini-btn btn-blue" onclick="adjustMatchStat(${selectedCalendarDetailIndex},${p.number},'rebounds',1)">+</button>
+                      </div>
+                    </div>
+                    <div class="stat-box">
+                      <div class="label" style="color:var(--accent-orange)">FALLI</div>
+                      <div class="val">${p.fouls}/5</div>
+                      <div class="sub">commessi</div>
+                      <div class="btn-row">
+                        <button class="mini-btn btn-neutral" onclick="adjustMatchStat(${selectedCalendarDetailIndex},${p.number},'fouls',-1)">−</button>
+                        <button class="mini-btn btn-orange" onclick="adjustMatchStat(${selectedCalendarDetailIndex},${p.number},'fouls',1)">+</button>
+                      </div>
+                    </div>
+                  </div>
+                </div>`;
+            });
+            statsTableOrEditor = `
+              <div class="card">
+                <strong style="font-size:15px">✏️ Modifica Risultato Finale</strong>
+                <div style="display:flex;gap:12px;margin-top:10px">
+                  <div style="flex:1">
+                    <label style="font-size:11px;font-weight:700;color:#67e8f9">POLITECNICO</label>
+                    <input id="cal-poli-score" type="number" class="input-field" value="${m.polimiScore ?? ''}" />
+                  </div>
+                  <div style="flex:1">
+                    <label style="font-size:11px;font-weight:700;color:#fdba74">${m.opponent.toUpperCase()}</label>
+                    <input id="cal-opp-score" type="number" class="input-field" value="${m.opponentScore ?? ''}" />
+                  </div>
+                </div>
+                <button class="primary-btn" style="width:100%;margin:12px 0 0" onclick="saveCalendarEditedScore(${selectedCalendarDetailIndex})">✓ Salva e Chiudi Modifica</button>
+              </div>
+              ${editorCards}
+              <button class="primary-btn" onclick="saveCalendarEditedScore(${selectedCalendarDetailIndex})">✓ Salva e Chiudi Modifica</button>`;
+          } else {
+            let rowsHtml = "";
+            m.playerStats.forEach(p => {
+              if (!m.convocateNumbers.includes(p.number)) return;
+              const ftA = p.freeThrowsMade + p.freeThrowsMissed;
+              rowsHtml += `
+                <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,0.08);gap:6px">
+                  <div style="font-size:13px;font-weight:700;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">#${p.number} ${p.name}</div>
+                  <div style="display:flex;gap:5px;flex-shrink:0">
+                    <span class="mini-pill" style="background:rgba(250,204,21,0.18);color:#fde047">${p.points || 0} P</span>
+                    <span class="mini-pill" style="background:rgba(45,212,191,0.18);color:#5eead4">${p.freeThrowsMade}/${ftA}</span>
+                    <span class="mini-pill" style="background:rgba(96,165,250,0.18);color:#93c5fd">${p.rebounds} R</span>
+                    <span class="mini-pill" style="background:rgba(251,146,60,0.18);color:#fdba74">${p.fouls} F</span>
+                  </div>
+                </div>`;
+            });
+            statsTableOrEditor = `
+              <div class="card">
+                <strong style="font-size:15px">📊 Tabellino Giocatrici</strong>
+                <div style="margin-top:6px">${rowsHtml}</div>
+              </div>`;
+          }
+
           mainHtml = `
             <div class="pills-bar">
-              <button class="pill" onclick="selectedCalendarDetailIndex=null;render()">◀ Torna al Calendario</button>
+              <button class="pill" onclick="selectedCalendarDetailIndex=null;isEditingCalendarStats=false;render()">◀ Torna al Calendario</button>
             </div>
             <div class="card">
               <strong style="font-size:19px">${title}</strong>
               <p style="font-size:12px;color:var(--text-secondary);margin:4px 0">${m.dateString} • ${m.notes}</p>
               ${outcome}
+              ${editPostMatchBlock}
             </div>
+            ${statsTableOrEditor}
             <div class="card">
               <strong style="font-size:15px">💬 Note & Commenti Partita (${commentsArr.length})</strong>
               ${commentsHtml}

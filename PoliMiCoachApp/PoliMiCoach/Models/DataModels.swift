@@ -609,7 +609,11 @@ public final class TeamDataStore: ObservableObject {
               let pIdx = matches[mIdx].playerStats.firstIndex(where: { $0.number == playerNumber }) else { return }
         
         if ftMadeDelta != 0 {
-            matches[mIdx].playerStats[pIdx].freeThrowsMade = max(0, matches[mIdx].playerStats[pIdx].freeThrowsMade + ftMadeDelta)
+            let oldMade = matches[mIdx].playerStats[pIdx].freeThrowsMade
+            let newMade = max(0, oldMade + ftMadeDelta)
+            let actualDelta = newMade - oldMade
+            matches[mIdx].playerStats[pIdx].freeThrowsMade = newMade
+            matches[mIdx].playerStats[pIdx].points = max(0, matches[mIdx].playerStats[pIdx].points + actualDelta)
         }
         if ftMissedDelta != 0 {
             matches[mIdx].playerStats[pIdx].freeThrowsMissed = max(0, matches[mIdx].playerStats[pIdx].freeThrowsMissed + ftMissedDelta)
@@ -632,6 +636,48 @@ public final class TeamDataStore: ObservableObject {
         matches[mIdx].polimiScore = polimiScore
         matches[mIdx].opponentScore = opponentScore
         matches[mIdx].isCompleted = true
+    }
+    
+    // Modifica post-partita dalla sezione Calendario (per una gara specifica via matchID)
+    public func updateFinalScore(matchID: UUID, polimiScore: Int, opponentScore: Int) {
+        guard let mIdx = matches.firstIndex(where: { $0.id == matchID }) else { return }
+        matches[mIdx].polimiScore = max(0, polimiScore)
+        matches[mIdx].opponentScore = max(0, opponentScore)
+        matches[mIdx].isCompleted = true
+    }
+    
+    public func setPoints(matchID: UUID, playerNumber: Int, points: Int) {
+        guard let mIdx = matches.firstIndex(where: { $0.id == matchID }),
+              let pIdx = matches[mIdx].playerStats.firstIndex(where: { $0.number == playerNumber }) else { return }
+        matches[mIdx].playerStats[pIdx].points = max(0, points)
+    }
+    
+    public func adjustStat(
+        matchID: UUID,
+        playerNumber: Int,
+        ftMadeDelta: Int = 0,
+        ftMissedDelta: Int = 0,
+        reboundDelta: Int = 0,
+        foulDelta: Int = 0
+    ) {
+        guard let mIdx = matches.firstIndex(where: { $0.id == matchID }),
+              let pIdx = matches[mIdx].playerStats.firstIndex(where: { $0.number == playerNumber }) else { return }
+        if ftMadeDelta != 0 {
+            let oldMade = matches[mIdx].playerStats[pIdx].freeThrowsMade
+            let newMade = max(0, oldMade + ftMadeDelta)
+            let actualDelta = newMade - oldMade
+            matches[mIdx].playerStats[pIdx].freeThrowsMade = newMade
+            matches[mIdx].playerStats[pIdx].points = max(0, matches[mIdx].playerStats[pIdx].points + actualDelta)
+        }
+        if ftMissedDelta != 0 {
+            matches[mIdx].playerStats[pIdx].freeThrowsMissed = max(0, matches[mIdx].playerStats[pIdx].freeThrowsMissed + ftMissedDelta)
+        }
+        if reboundDelta != 0 {
+            matches[mIdx].playerStats[pIdx].rebounds = max(0, matches[mIdx].playerStats[pIdx].rebounds + reboundDelta)
+        }
+        if foulDelta != 0 {
+            matches[mIdx].playerStats[pIdx].fouls = min(5, max(0, matches[mIdx].playerStats[pIdx].fouls + foulDelta))
+        }
     }
     
     public func updateMatchNotes(matchID: UUID, notesText: String) {
