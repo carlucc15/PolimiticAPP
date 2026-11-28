@@ -501,7 +501,7 @@ public final class TeamDataStore: ObservableObject {
         
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
-        request.setValue("text/plain; charset=utf-8", forHTTPHeaderField: "Content-Type")
+        request.setValue("text/plain", forHTTPHeaderField: "Content-Type")
         request.httpBody = payload
         
         URLSession.shared.dataTask(with: request) { _, response, error in
