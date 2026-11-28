@@ -408,7 +408,7 @@
     }
 
     const AVAILABLE_COACHES = ["Carlo Simone", "Niccolò Casoli"];
-    const AUTO_CLOUD_URL = "https://api.restful-api.dev/objects/ff808181a09d98f701a221ca29707032";
+    const AUTO_CLOUD_URL = "https://textdb.dev/api/data/polimiticapp_cus_milano_2026_v1_8f3a9c2e";
     let matches = normalizeMatches(JSON.parse(localStorage.getItem("PoliMi_CalendarMatches_v6") || "null") || DEFAULT_MATCHES);
     let userRole = localStorage.getItem("PolimiticAPP_UserRole_v1") || null; // "coach" | "player" | null
     let selectedCoachName = localStorage.getItem("PolimiticAPP_SelectedCoachName_v1") || null;
@@ -603,9 +603,9 @@
       if (userRole !== "coach") return;
       try {
         const res = await fetch(AUTO_CLOUD_URL, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name: "PolimiticAPP_v1", data: { matches: matches } })
+          method: "POST",
+          headers: { "Content-Type": "text/plain; charset=utf-8" },
+          body: JSON.stringify(matches)
         });
         if (res.ok) {
           hasPendingLocalPush = false;
@@ -622,8 +622,12 @@
         }
         const res = await fetch(AUTO_CLOUD_URL + "?t=" + Date.now(), { cache: "no-store" });
         if (res.ok) {
-          const json = await res.json();
-          const arr = Array.isArray(json) ? json : (json && json.data && Array.isArray(json.data.matches) ? json.data.matches : []);
+          const text = await res.text();
+          let arr = [];
+          try {
+            const parsed = JSON.parse(text);
+            if (Array.isArray(parsed)) arr = parsed;
+          } catch (e) {}
           if (arr.length > 0) {
             matches = normalizeMatches(arr);
             localStorage.setItem("PoliMi_CalendarMatches_v6", JSON.stringify(matches));

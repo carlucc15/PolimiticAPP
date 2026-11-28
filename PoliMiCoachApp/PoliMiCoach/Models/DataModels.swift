@@ -428,21 +428,12 @@ public struct GameMatch: Identifiable, Codable, Equatable {
     ]
 }
 
-private struct CloudSyncPayload: Codable {
-    var matches: [GameMatch]
-}
-
-private struct CloudSyncEnvelope: Codable {
-    var name: String
-    var data: CloudSyncPayload
-}
-
 // Store condiviso tra Calendario Partite, Partita Live e Roster Stagionale con Cloud Automatico
 public final class TeamDataStore: ObservableObject {
     public static let shared = TeamDataStore()
     
-    // Endpoint Cloud dedicato e verificato per PolimiticAPP (iPhone <-> Web / Android APK)
-    public static let defaultAutoCloudURL = "https://api.restful-api.dev/objects/ff808181a09d98f701a221ca29707032"
+    // Endpoint Cloud dedicato e verificato (30KB+, CORS *, zero auth) per PolimiticAPP (iPhone <-> Web / Android APK)
+    public static let defaultAutoCloudURL = "https://textdb.dev/api/data/polimiticapp_cus_milano_2026_v1_8f3a9c2e"
     
     @Published public var matches: [GameMatch] {
         didSet {
@@ -502,16 +493,15 @@ public final class TeamDataStore: ObservableObject {
     }
     
     public func pushToCloud(thenPull: Bool = false) {
-        let envelope = CloudSyncEnvelope(name: "PolimiticAPP_v1", data: CloudSyncPayload(matches: matches))
         guard let url = URL(string: Self.defaultAutoCloudURL),
-              let payload = try? JSONEncoder().encode(envelope) else {
+              let payload = try? JSONEncoder().encode(matches) else {
             isSyncing = false
             return
         }
         
         var request = URLRequest(url: url)
-        request.httpMethod = "PUT"
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.httpMethod = "POST"
+        request.setValue("text/plain; charset=utf-8", forHTTPHeaderField: "Content-Type")
         request.httpBody = payload
         
         URLSession.shared.dataTask(with: request) { _, response, error in
@@ -543,14 +533,7 @@ public final class TeamDataStore: ObservableObject {
                 self.isSyncing = false
                 guard let data = data, error == nil else { return }
                 
-                var remoteMatches: [GameMatch]? = nil
-                if let envelope = try? JSONDecoder().decode(CloudSyncEnvelope.self, from: data) {
-                    remoteMatches = envelope.data.matches
-                } else if let direct = try? JSONDecoder().decode([GameMatch].self, from: data) {
-                    remoteMatches = direct
-                }
-                
-                if let remote = remoteMatches, !remote.isEmpty {
+                if let remote = try? JSONDecoder().decode([GameMatch].self, from: data), !remote.isEmpty {
                     self.isApplyingRemoteUpdate = true
                     self.matches = remote
                     if let currentID = self.selectedLiveMatchID,
