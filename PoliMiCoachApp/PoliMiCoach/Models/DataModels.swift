@@ -842,6 +842,7 @@ public struct PlayerAvatarBadge: View {
         switch number {
         case 1: return "Avatar_1"     // Federica Compagnino (Rapunzel)
         case 3: return "Avatar_3"     // Eleonora Dossi (Dolly)
+        case 10: return "Avatar_10"   // Elena Fadigato (Hiccup)
         case 11: return "Avatar_11"   // Margherita Prati (Barbie)
         case 14: return "Avatar_14"   // Sara Orazzo (Po)
         case 16: return "Avatar_16"   // Ayla Van Den Bosch
