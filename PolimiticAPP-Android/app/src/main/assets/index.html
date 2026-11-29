@@ -708,8 +708,34 @@
       31: "avatars/player_31.jpg"  // Nicole Rinaldi (Sdentato)
     };
     const COACH_AVATARS = {
-      "Niccolò Casoli": "avatars/coach_niccolo.jpg" // Coach Carter
+      "Carlo Simone": "avatars/coach_carlo.jpg",      // Fabulous Trimone
+      "Niccolò Casoli": "avatars/coach_niccolo.jpg"   // Coach Carter
     };
+
+    function openAvatarLightbox(src, title) {
+      if (!src) return;
+      let lb = document.getElementById("avatar-lightbox");
+      if (!lb) {
+        lb = document.createElement("div");
+        lb.id = "avatar-lightbox";
+        lb.style.cssText = "position:fixed;inset:0;z-index:999;background:rgba(2,10,26,0.92);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;animation:fadeSlideUp 0.2s ease-out both";
+        lb.onclick = closeAvatarLightbox;
+        document.body.appendChild(lb);
+      }
+      lb.innerHTML = `
+        <div style="width:100%;max-width:480px;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <strong style="font-size:18px;color:#fff">${title}</strong>
+          <button onclick="closeAvatarLightbox()" style="background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.28);color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px;font-weight:800;cursor:pointer">✕</button>
+        </div>
+        <img src="${src}" alt="${title}" style="width:100%;max-width:460px;aspect-ratio:1;object-fit:contain;border-radius:24px;box-shadow:0 16px 48px rgba(0,0,0,0.65)" />
+        <p style="margin:16px 0 0;font-size:12px;color:rgba(255,255,255,0.6)">Tocca ovunque per chiudere</p>`;
+      lb.style.display = "flex";
+    }
+
+    function closeAvatarLightbox() {
+      const lb = document.getElementById("avatar-lightbox");
+      if (lb) lb.style.display = "none";
+    }
 
     function renderPlayerBadge(num, extraClass = "", showHash = true) {
       const av = PLAYER_AVATARS[num];
@@ -1059,7 +1085,7 @@
             html += `
               <div class="card" style="border-color:${isCarlo ? 'rgba(125,211,252,0.28)' : 'rgba(251,146,60,0.28)'}">
                 <div class="player-header" style="margin-bottom:10px">
-                  ${renderCoachBadge(cName, 46)}
+                  <div style="${COACH_AVATARS[cName] ? 'cursor:pointer' : ''}" onclick="${COACH_AVATARS[cName] ? `event.stopPropagation();openAvatarLightbox('${COACH_AVATARS[cName]}','${cName.replace(/'/g, "\\'")}')` : ''}">${renderCoachBadge(cName, 46)}</div>
                   <div class="player-title">
                     <h3 style="font-size:17px">${cName}</h3>
                     <p style="color:${accentColor};font-weight:700">Coach</p>
@@ -1133,10 +1159,10 @@
               </div>
               <div class="card">
                 <div class="player-header" style="margin-bottom:0">
-                  ${renderPlayerBadge(p.number, "hero")}
+                  <div style="${PLAYER_AVATARS[p.number] ? 'cursor:pointer' : ''}" onclick="${PLAYER_AVATARS[p.number] ? `openAvatarLightbox('${PLAYER_AVATARS[p.number]}','${p.name.replace(/'/g, "\\'")} (#${p.number})')` : ''}">${renderPlayerBadge(p.number, "hero")}</div>
                   <div class="player-title">
                     <h3 style="font-size:21px">${p.name}</h3>
-                    <p style="font-size:13px">${p.primaryRole}</p>
+                    <p style="font-size:13px">${p.primaryRole}${PLAYER_AVATARS[p.number] ? ' • Tocca la foto per ingrandire' : ''}</p>
                   </div>
                   <div style="text-align:right">
                     <div style="font-size:22px;font-weight:900;font-family:ui-monospace,SFMono-Regular,Menlo,monospace">${st.gp}</div>

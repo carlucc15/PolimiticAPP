@@ -885,11 +885,19 @@ public struct CoachAvatarBadge: View {
         name.lowercased().contains("carlo")
     }
     
-    var avatarAsset: String? {
-        if name.lowercased().contains("niccol") {
+    public static func assetName(forCoachName name: String) -> String? {
+        let lower = name.lowercased()
+        if lower.contains("carlo") {
+            return "Avatar_carlo"   // Carlo Simone (Fabulous Trimone)
+        }
+        if lower.contains("niccol") {
             return "Avatar_niccolo" // Niccolò Casoli (Coach Carter)
         }
         return nil
+    }
+    
+    var avatarAsset: String? {
+        Self.assetName(forCoachName: name)
     }
     
     public var body: some View {
@@ -911,6 +919,59 @@ public struct CoachAvatarBadge: View {
                 .background((isCarlo ? Color.blue : Color.orange).opacity(0.25))
                 .foregroundColor(isCarlo ? .cyan : .orange)
                 .clipShape(Circle())
+        }
+    }
+}
+
+// MARK: - Visualizzatore Avatar a Schermo Intero (HD)
+public struct FullscreenAvatarOverlay: View {
+    public let assetName: String
+    public let title: String
+    @Environment(\.dismiss) private var dismiss
+    
+    public init(assetName: String, title: String) {
+        self.assetName = assetName
+        self.title = title
+    }
+    
+    public var body: some View {
+        ZStack {
+            Color.black.opacity(0.94).ignoresSafeArea()
+            
+            VStack(spacing: 20) {
+                HStack {
+                    Text(title)
+                        .font(.system(size: 18, weight: .bold, design: .rounded))
+                        .foregroundColor(.white)
+                    Spacer()
+                    Button(action: { dismiss() }) {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: 28))
+                            .foregroundColor(.white.opacity(0.8))
+                    }
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 16)
+                
+                Spacer()
+                
+                Image(assetName)
+                    .resizable()
+                    .aspectRatio(contentMode: .fit)
+                    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                    .shadow(color: .black.opacity(0.5), radius: 24)
+                    .padding(.horizontal, 16)
+                
+                Spacer()
+                
+                Text("Tocca ovunque per chiudere")
+                    .font(.system(size: 12, weight: .medium, design: .rounded))
+                    .foregroundColor(.white.opacity(0.55))
+                    .padding(.bottom, 24)
+            }
+        }
+        .onTapGesture {
+            dismiss()
         }
     }
 }

@@ -186,9 +186,10 @@ struct RosterView: View {
     }
 }
 
-// MARK: - Sezione Coach in cima al Roster (solo lettura: medie per partita)
+// MARK: - Sezione Coach in cima al Roster (solo lettura: medie per partita, avatar cliccabile a schermo intero)
 struct CoachesRosterSection: View {
     @ObservedObject private var dataStore = TeamDataStore.shared
+    @State private var fullscreenCoach: (asset: String, name: String)? = nil
     
     let coachNames = ["Carlo Simone", "Niccolò Casoli"]
     
@@ -211,7 +212,14 @@ struct CoachesRosterSection: View {
                 
                 VStack(spacing: 10) {
                     HStack(spacing: 12) {
-                        CoachAvatarBadge(name: name, size: 46)
+                        Button(action: {
+                            if let asset = CoachAvatarBadge.assetName(forCoachName: name) {
+                                fullscreenCoach = (asset, name)
+                            }
+                        }) {
+                            CoachAvatarBadge(name: name, size: 46)
+                        }
+                        .buttonStyle(.plain)
                         
                         VStack(alignment: .leading, spacing: 2) {
                             Text(name)
@@ -251,6 +259,14 @@ struct CoachesRosterSection: View {
                         .stroke((isCarlo ? Color.cyan : Color.orange).opacity(0.25), lineWidth: 1)
                 )
                 .padding(.horizontal)
+            }
+        }
+        .fullScreenCover(isPresented: Binding(
+            get: { fullscreenCoach != nil },
+            set: { if !$0 { fullscreenCoach = nil } }
+        )) {
+            if let item = fullscreenCoach {
+                FullscreenAvatarOverlay(assetName: item.asset, title: item.name)
             }
         }
     }
@@ -508,6 +524,7 @@ struct MinimalStatPill: View {
 struct PlayerDetailView: View {
     let player: Player
     @ObservedObject private var dataStore = TeamDataStore.shared
+    @State private var showingFullscreenAvatar = false
     
     var stats: LivePlayerStat {
         dataStore.totalStats(forPlayerNumber: player.number)
@@ -542,9 +559,16 @@ struct PlayerDetailView: View {
             
             ScrollView {
                 VStack(spacing: 16) {
-                    // Header Grande Giocatrice
+                    // Header Grande Giocatrice (tocca la foto per vederla a schermo intero in HD)
                     HStack(spacing: 16) {
-                        PlayerAvatarBadge(number: player.number, size: 64, isHero: true)
+                        Button(action: {
+                            if PlayerAvatarBadge.assetName(forPlayerNumber: player.number) != nil {
+                                showingFullscreenAvatar = true
+                            }
+                        }) {
+                            PlayerAvatarBadge(number: player.number, size: 64, isHero: true)
+                        }
+                        .buttonStyle(.plain)
                         
                         VStack(alignment: .leading, spacing: 4) {
                             Text(player.name)
@@ -699,6 +723,11 @@ struct PlayerDetailView: View {
         }
         .navigationTitle(player.name)
         .navigationBarTitleDisplayMode(.inline)
+        .fullScreenCover(isPresented: $showingFullscreenAvatar) {
+            if let asset = PlayerAvatarBadge.assetName(forPlayerNumber: player.number) {
+                FullscreenAvatarOverlay(assetName: asset, title: "\(player.name) (#\(player.number))")
+            }
+        }
     }
 }
 
