@@ -850,16 +850,31 @@ public struct PlayerAvatarBadge: View {
     
     public var body: some View {
         if let asset = Self.assetName(forPlayerNumber: number) {
-            Image(asset)
-                .resizable()
-                .aspectRatio(contentMode: .fill)
-                .frame(width: size, height: size)
-                .clipShape(Circle())
-                .overlay(
-                    Circle()
-                        .stroke(Color.white.opacity(isHero ? 0.55 : 0.30), lineWidth: isHero ? 2 : 1.2)
-                )
-                .shadow(color: isHero ? .blue.opacity(0.35) : .black.opacity(0.22), radius: isHero ? 8 : 4)
+            ZStack(alignment: .bottomTrailing) {
+                Image(asset)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: size, height: size)
+                    .clipShape(Circle())
+                    .overlay(
+                        Circle()
+                            .stroke(Color.white.opacity(isHero ? 0.55 : 0.30), lineWidth: isHero ? 2 : 1.2)
+                    )
+                    .shadow(color: isHero ? .blue.opacity(0.35) : .black.opacity(0.22), radius: isHero ? 8 : 4)
+                
+                Text("#\(number)")
+                    .font(.system(size: max(9, size * 0.21), weight: .black, design: .monospaced))
+                    .foregroundColor(.white)
+                    .padding(.horizontal, size >= 56 ? 6 : 4)
+                    .padding(.vertical, size >= 56 ? 2 : 1.5)
+                    .background(Color(red: 0.02, green: 0.14, blue: 0.34).opacity(0.95))
+                    .clipShape(Capsule())
+                    .overlay(
+                        Capsule()
+                            .stroke(Color.white.opacity(0.55), lineWidth: 1)
+                    )
+                    .offset(x: size >= 56 ? 4 : 3, y: size >= 56 ? 3 : 2)
+            }
         } else {
             Text(showHash ? "#\(number)" : "\(number)")
                 .font(.system(size: isHero ? 26 : (size <= 34 ? 12 : 18), weight: isHero ? .black : .bold, design: .monospaced))
