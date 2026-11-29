@@ -840,10 +840,12 @@ public struct PlayerAvatarBadge: View {
     
     public static func assetName(forPlayerNumber number: Int) -> String? {
         switch number {
+        case 1: return "Avatar_1"     // Federica Compagnino (Rapunzel)
         case 3: return "Avatar_3"     // Eleonora Dossi (Dolly)
         case 11: return "Avatar_11"   // Margherita Prati (Barbie)
         case 14: return "Avatar_14"   // Sara Orazzo (Po)
         case 16: return "Avatar_16"   // Ayla Van Den Bosch
+        case 23: return "Avatar_23"   // Vittoriana Papi (Papis)
         case 24: return "Avatar_24"   // Matilde De Grenet (Stitch)
         case 31: return "Avatar_31"   // Nicole Rinaldi (Sdentato)
         default: return nil
