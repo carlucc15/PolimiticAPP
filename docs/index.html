@@ -436,6 +436,27 @@
       return { name: coachName, bestemmie: b, technicalFouls: tf, gp };
     }
 
+    function matchBreakdownForCoach(coachName) {
+      const result = [];
+      matches.forEach(m => {
+        if (isForfeitWin(m)) return; // Esclude le vittorie 20-0 a tavolino
+        let cb = 0, ctf = 0;
+        if (Array.isArray(m.coachStats)) {
+          const c = m.coachStats.find(x => x.name === coachName);
+          if (c) {
+            cb = c.bestemmie || 0;
+            ctf = c.technicalFouls || 0;
+          }
+        }
+        const hasMatchActivity = m.isCompleted || (m.polimiScore !== null && m.opponentScore !== null) ||
+          (Array.isArray(m.playerStats) && m.playerStats.some(p => (p.points || 0) + p.freeThrowsMade + p.freeThrowsMissed + p.rebounds + p.fouls > 0));
+        if (cb > 0 || ctf > 0 || hasMatchActivity) {
+          result.push({ match: m, stat: { name: coachName, bestemmie: cb, technicalFouls: ctf } });
+        }
+      });
+      return result;
+    }
+
     function adjustCoachStatInMatch(mIdx, coachName, field, delta, checkLock = true) {
       if (userRole !== "coach" || !matches[mIdx]) return;
       const m = matches[mIdx];
@@ -469,6 +490,7 @@
     let selectedCalendarDetailIndex = null;
     let isEditingCalendarStats = false;
     let selectedPlayerDetailNumber = null;
+    let selectedCoachDetailName = null;
     let loginError = false;
     let hasPendingLocalPush = false;
     let aiMessages = [
@@ -627,6 +649,7 @@
       currentTab = 0;
       selectedCalendarDetailIndex = null;
       selectedPlayerDetailNumber = null;
+      selectedCoachDetailName = null;
       render();
     }
 
@@ -843,6 +866,7 @@
       selectedCalendarDetailIndex = null;
       isEditingCalendarStats = false;
       selectedPlayerDetailNumber = null;
+      selectedCoachDetailName = null;
       render();
     }
 
@@ -1094,15 +1118,16 @@
             const initials = isCarlo ? "CS" : "NC";
             const accentColor = isCarlo ? "#7dd3fc" : "#fdba74";
             const badgeBg = isCarlo ? "rgba(56,189,248,0.22)" : "rgba(251,146,60,0.22)";
+            const safeName = cName.replace(/'/g, "\\'");
             html += `
-              <div class="card" style="border-color:${isCarlo ? 'rgba(125,211,252,0.28)' : 'rgba(251,146,60,0.28)'}">
+              <div class="card" style="cursor:pointer;border-color:${isCarlo ? 'rgba(125,211,252,0.28)' : 'rgba(251,146,60,0.28)'}" onclick="selectedCoachDetailName='${safeName}';render()">
                 <div class="player-header" style="margin-bottom:10px">
-                  <div style="${COACH_AVATARS[cName] ? 'cursor:pointer' : ''}" onclick="${COACH_AVATARS[cName] ? `event.stopPropagation();openAvatarLightbox('${COACH_AVATARS[cName]}','${cName.replace(/'/g, "\\'")}')` : ''}">${renderCoachBadge(cName, 46)}</div>
+                  <div style="${COACH_AVATARS[cName] ? 'cursor:pointer' : ''}" onclick="${COACH_AVATARS[cName] ? `event.stopPropagation();openAvatarLightbox('${COACH_AVATARS[cName]}','${safeName}')` : ''}">${renderCoachBadge(cName, 46)}</div>
                   <div class="player-title">
                     <h3 style="font-size:17px">${cName}</h3>
                     <p style="color:${accentColor};font-weight:700">Coach</p>
                   </div>
-                  <span style="font-size:12px;font-weight:800;color:var(--text-secondary)">${st.gp} G</span>
+                  <span style="font-size:12px;font-weight:800;color:var(--text-secondary)">${st.gp} G ›</span>
                 </div>
                 <div class="stats-grid-2">
                   <div class="stat-box">
@@ -1121,7 +1146,84 @@
           return html;
         }
 
-        if (selectedPlayerDetailNumber !== null) {
+        if (selectedCoachDetailName !== null) {
+          // DETTAGLIO STATISTICHE PARTITA X PARTITA DEL COACH SELEZIONATO
+          const cName = selectedCoachDetailName;
+          const isCarlo = cName.toLowerCase().includes("carlo");
+          const accentColor = isCarlo ? "#7dd3fc" : "#fdba74";
+          const safeName = cName.replace(/'/g, "\\'");
+          const st = totalCoachStat(cName);
+          const avgB = st.gp > 0 ? (st.bestemmie / st.gp).toFixed(1) : "0.0";
+          const avgTf = st.gp > 0 ? (st.technicalFouls / st.gp).toFixed(1) : "0.0";
+          const breakdown = matchBreakdownForCoach(cName);
+
+          let breakdownHtml = "";
+          if (breakdown.length === 0) {
+            breakdownHtml = `<p style="font-size:13px;color:var(--text-secondary);margin:8px 0 0">Nessuna statistica registrata finora nelle partite in calendario.</p>`;
+          } else {
+            breakdown.forEach(item => {
+              const mt = item.match;
+              const cst = item.stat;
+              const mTitle = mt.isHome ? `Politecnico - ${mt.opponent}` : `${mt.opponent} - Politecnico`;
+              let scorePill = "";
+              if (mt.polimiScore !== null && mt.opponentScore !== null) {
+                const won = mt.polimiScore > mt.opponentScore;
+                scorePill = `<span class="badge ${won?'badge-win':'badge-loss'}">${won?'VINTA':'PERSA'} ${mt.polimiScore}-${mt.opponentScore}</span>`;
+              }
+              breakdownHtml += `
+                <div style="padding:10px 0;border-bottom:1px solid var(--card-border)">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px">
+                    <div>
+                      <div style="font-size:14px;font-weight:800">${mTitle}</div>
+                      <div style="font-size:11px;color:var(--text-secondary)">${mt.dateString}</div>
+                    </div>
+                    ${scorePill}
+                  </div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap">
+                    <span class="mini-pill" style="background:rgba(248,113,113,0.18);color:#fca5a5">${cst.bestemmie || 0} BESTEMMIE</span>
+                    <span class="mini-pill" style="background:rgba(251,146,60,0.18);color:#fdba74">${cst.technicalFouls || 0} FALLI TECNICI</span>
+                  </div>
+                </div>`;
+            });
+          }
+
+          mainHtml = `
+            <div class="pills-bar">
+              <button class="pill" onclick="selectedCoachDetailName=null;render()">◀ Torna ${isCoach ? 'al Roster' : 'alle Statistiche'}</button>
+            </div>
+            <div class="card" style="border-color:${isCarlo ? 'rgba(125,211,252,0.28)' : 'rgba(251,146,60,0.28)'}">
+              <div class="player-header" style="margin-bottom:0">
+                <div style="${COACH_AVATARS[cName] ? 'cursor:pointer' : ''}" onclick="${COACH_AVATARS[cName] ? `openAvatarLightbox('${COACH_AVATARS[cName]}','${safeName}')` : ''}">${renderCoachBadge(cName, 64)}</div>
+                <div class="player-title">
+                  <h3 style="font-size:21px">${cName}</h3>
+                  <p style="font-size:13px;color:${accentColor};font-weight:700">Coach${COACH_AVATARS[cName] ? ' • Tocca la foto per ingrandire' : ''}</p>
+                </div>
+                <div style="text-align:right">
+                  <div style="font-size:22px;font-weight:900;font-family:ui-monospace,SFMono-Regular,Menlo,monospace">${st.gp}</div>
+                  <div style="font-size:10px;font-weight:800;color:var(--text-secondary)">GARE</div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div style="font-size:11px;font-weight:800;letter-spacing:0.8px;color:var(--text-secondary);margin-bottom:10px">MEDIE A PARTITA & TOTALI</div>
+              <div class="stats-grid-2">
+                <div class="stat-box">
+                  <div class="label" style="color:#f87171">BESTEMMIE / G</div>
+                  <div class="val">${avgB}</div>
+                  <div class="sub">${st.bestemmie} totali</div>
+                </div>
+                <div class="stat-box">
+                  <div class="label" style="color:var(--accent-orange)">FALLI TECNICI / G</div>
+                  <div class="val">${avgTf}</div>
+                  <div class="sub">${st.technicalFouls} totali</div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div style="font-size:11px;font-weight:800;letter-spacing:0.8px;color:var(--text-secondary);margin-bottom:4px">DETTAGLIO PARTITA X PARTITA</div>
+              ${breakdownHtml}
+            </div>`;
+        } else if (selectedPlayerDetailNumber !== null) {
           // DETTAGLIO STATISTICHE PARTITA X PARTITA DELLA GIOCATRICE SELEZIONATA
           const p = DEFAULT_ROSTER.find(x => x.number === selectedPlayerDetailNumber);
           if (p) {

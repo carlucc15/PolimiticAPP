@@ -797,6 +797,19 @@ public final class TeamDataStore: ObservableObject {
         return (b, tf, gp)
     }
     
+    // Restituisce lo storico partita per partita di un Coach (esclude 20-0 a tavolino)
+    public func matchBreakdown(forCoachName name: String) -> [(match: GameMatch, stat: CoachStat)] {
+        var result: [(match: GameMatch, stat: CoachStat)] = []
+        for match in matches {
+            if match.isForfeitWin { continue }
+            let stat = match.coachStats.first(where: { $0.name == name }) ?? CoachStat(name: name)
+            if stat.bestemmie > 0 || stat.technicalFouls > 0 || match.hasRecordedStats || match.isCompleted {
+                result.append((match: match, stat: stat))
+            }
+        }
+        return result
+    }
+    
     public func adjustCoachStatInSelectedMatch(name: String, bestemmieDelta: Int = 0, technicalFoulsDelta: Int = 0) {
         guard let mIdx = currentLiveMatchIndex else { return }
         adjustCoachStat(matchID: matches[mIdx].id, name: name, bestemmieDelta: bestemmieDelta, technicalFoulsDelta: technicalFoulsDelta)

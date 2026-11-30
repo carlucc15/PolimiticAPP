@@ -210,55 +210,63 @@ struct CoachesRosterSection: View {
                 let avgBestemmie = stat.gamesPlayed > 0 ? String(format: "%.1f", Double(stat.bestemmie) / Double(stat.gamesPlayed)) : "0.0"
                 let avgTech = stat.gamesPlayed > 0 ? String(format: "%.1f", Double(stat.technicalFouls) / Double(stat.gamesPlayed)) : "0.0"
                 
-                VStack(spacing: 10) {
-                    HStack(spacing: 12) {
-                        Button(action: {
-                            if let asset = CoachAvatarBadge.assetName(forCoachName: name) {
-                                fullscreenCoach = (asset, name)
+                NavigationLink(destination: CoachDetailView(coachName: name)) {
+                    VStack(spacing: 10) {
+                        HStack(spacing: 12) {
+                            Button(action: {
+                                if let asset = CoachAvatarBadge.assetName(forCoachName: name) {
+                                    fullscreenCoach = (asset, name)
+                                }
+                            }) {
+                                CoachAvatarBadge(name: name, size: 46)
                             }
-                        }) {
-                            CoachAvatarBadge(name: name, size: 46)
+                            .buttonStyle(.plain)
+                            
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(name)
+                                    .font(.system(size: 17, weight: .bold, design: .rounded))
+                                    .foregroundColor(.primary)
+                                Text("Coach")
+                                    .font(.system(size: 12, weight: .semibold, design: .rounded))
+                                    .foregroundColor(isCarlo ? .cyan : .orange)
+                            }
+                            Spacer()
+                            HStack(spacing: 4) {
+                                Text("\(stat.gamesPlayed) G")
+                                    .font(.system(size: 12, weight: .bold, design: .monospaced))
+                                    .foregroundColor(.secondary)
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: 13, weight: .semibold))
+                                    .foregroundColor(.secondary.opacity(0.6))
+                            }
                         }
-                        .buttonStyle(.plain)
                         
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(name)
-                                .font(.system(size: 17, weight: .bold, design: .rounded))
-                                .foregroundColor(.primary)
-                            Text("Coach")
-                                .font(.system(size: 12, weight: .semibold, design: .rounded))
-                                .foregroundColor(isCarlo ? .cyan : .orange)
+                        HStack(spacing: 10) {
+                            LargeRosterStatBox(
+                                title: "BESTEMMIE / G",
+                                value: avgBestemmie,
+                                subtitle: "\(stat.bestemmie) tot",
+                                accent: .red
+                            )
+                            
+                            LargeRosterStatBox(
+                                title: "FALLI TECNICI / G",
+                                value: avgTech,
+                                subtitle: "\(stat.technicalFouls) tot",
+                                accent: .orange
+                            )
                         }
-                        Spacer()
-                        Text("\(stat.gamesPlayed) G")
-                            .font(.system(size: 12, weight: .bold, design: .monospaced))
-                            .foregroundColor(.secondary)
                     }
-                    
-                    HStack(spacing: 10) {
-                        LargeRosterStatBox(
-                            title: "BESTEMMIE / G",
-                            value: avgBestemmie,
-                            subtitle: "\(stat.bestemmie) tot",
-                            accent: .red
-                        )
-                        
-                        LargeRosterStatBox(
-                            title: "FALLI TECNICI / G",
-                            value: avgTech,
-                            subtitle: "\(stat.technicalFouls) tot",
-                            accent: .orange
-                        )
-                    }
+                    .padding(14)
+                    .background(.ultraThinMaterial)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .stroke((isCarlo ? Color.cyan : Color.orange).opacity(0.25), lineWidth: 1)
+                    )
+                    .padding(.horizontal)
                 }
-                .padding(14)
-                .background(.ultraThinMaterial)
-                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
-                .overlay(
-                    RoundedRectangle(cornerRadius: 18, style: .continuous)
-                        .stroke((isCarlo ? Color.cyan : Color.orange).opacity(0.25), lineWidth: 1)
-                )
-                .padding(.horizontal)
+                .buttonStyle(.plain)
             }
         }
         .fullScreenCover(isPresented: Binding(
@@ -726,6 +734,187 @@ struct PlayerDetailView: View {
         .fullScreenCover(isPresented: $showingFullscreenAvatar) {
             if let asset = PlayerAvatarBadge.assetName(forPlayerNumber: player.number) {
                 FullscreenAvatarOverlay(assetName: asset, title: "\(player.name) (#\(player.number))")
+            }
+        }
+    }
+}
+
+struct CoachDetailView: View {
+    let coachName: String
+    @ObservedObject private var dataStore = TeamDataStore.shared
+    @State private var showingFullscreenAvatar = false
+    
+    var isCarlo: Bool {
+        coachName.lowercased().contains("carlo")
+    }
+    
+    var stats: (bestemmie: Int, technicalFouls: Int, gamesPlayed: Int) {
+        dataStore.totalCoachStat(forName: coachName)
+    }
+    
+    var perMatchBreakdown: [(match: GameMatch, stat: CoachStat)] {
+        dataStore.matchBreakdown(forCoachName: coachName)
+    }
+    
+    var avgBestemmie: String {
+        guard stats.gamesPlayed > 0 else { return "0.0" }
+        return String(format: "%.1f", Double(stats.bestemmie) / Double(stats.gamesPlayed))
+    }
+    
+    var avgTech: String {
+        guard stats.gamesPlayed > 0 else { return "0.0" }
+        return String(format: "%.1f", Double(stats.technicalFouls) / Double(stats.gamesPlayed))
+    }
+    
+    var body: some View {
+        ZStack {
+            PoliMiPageBackground()
+            
+            ScrollView {
+                VStack(spacing: 16) {
+                    // Header Grande Coach (tocca la foto per vederla a schermo intero in HD)
+                    HStack(spacing: 16) {
+                        Button(action: {
+                            if CoachAvatarBadge.assetName(forCoachName: coachName) != nil {
+                                showingFullscreenAvatar = true
+                            }
+                        }) {
+                            CoachAvatarBadge(name: coachName, size: 64)
+                        }
+                        .buttonStyle(.plain)
+                        
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(coachName)
+                                .font(.system(size: 22, weight: .bold, design: .rounded))
+                            Text("Coach • PoliMi Basket Femminile")
+                                .font(.system(size: 14, weight: .medium, design: .rounded))
+                                .foregroundColor(isCarlo ? .cyan : .orange)
+                        }
+                        
+                        Spacer()
+                        
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text("\(stats.gamesPlayed)")
+                                .font(.system(size: 22, weight: .bold, design: .monospaced))
+                            Text("GARE")
+                                .font(.system(size: 10, weight: .bold, design: .rounded))
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                    .padding(18)
+                    .background(.ultraThinMaterial)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .stroke((isCarlo ? Color.cyan : Color.orange).opacity(0.25), lineWidth: 1)
+                    )
+                    .padding(.horizontal)
+                    
+                    // 1. MEDIE A PARTITA & TOTALI STAGIONALI
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("MEDIE A PARTITA & TOTALI")
+                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                            .foregroundColor(.secondary)
+                            .tracking(0.8)
+                        
+                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                            SummaryStatBox(
+                                title: "BESTEMMIE / G",
+                                mainValue: avgBestemmie,
+                                subValue: "\(stats.bestemmie) totali",
+                                color: .red
+                            )
+                            
+                            SummaryStatBox(
+                                title: "FALLI TECNICI / G",
+                                mainValue: avgTech,
+                                subValue: "\(stats.technicalFouls) totali",
+                                color: .orange
+                            )
+                        }
+                    }
+                    .padding(18)
+                    .background(.ultraThinMaterial)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .stroke(Color.primary.opacity(0.08), lineWidth: 1)
+                    )
+                    .padding(.horizontal)
+                    
+                    // 2. STORICO PARTITA PER PARTITA DAL CALENDARIO
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("DETTAGLIO PARTITA X PARTITA")
+                            .font(.system(size: 11, weight: .bold, design: .rounded))
+                            .foregroundColor(.secondary)
+                            .tracking(0.8)
+                        
+                        if perMatchBreakdown.isEmpty {
+                            Text("Nessuna statistica registrata finora nelle partite in calendario.")
+                                .font(.system(size: 14, design: .rounded))
+                                .foregroundColor(.secondary)
+                                .padding(.vertical, 6)
+                        } else {
+                            ForEach(perMatchBreakdown, id: \.match.id) { item in
+                                VStack(alignment: .leading, spacing: 8) {
+                                    HStack {
+                                        VStack(alignment: .leading, spacing: 2) {
+                                            Text(item.match.matchTitle)
+                                                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                                            Text(item.match.dateString)
+                                                .font(.system(size: 12, design: .rounded))
+                                                .foregroundColor(.secondary)
+                                        }
+                                        
+                                        Spacer()
+                                        
+                                        if let pScore = item.match.polimiScore, let oScore = item.match.opponentScore {
+                                            let won = pScore > oScore
+                                            Text("\(won ? "VINTA" : "PERSA") \(pScore)-\(oScore)")
+                                                .font(.system(size: 10, weight: .bold, design: .rounded))
+                                                .padding(.horizontal, 8)
+                                                .padding(.vertical, 4)
+                                                .background((won ? Color.green : Color.red).opacity(0.18))
+                                                .foregroundColor(won ? .green : .red)
+                                                .clipShape(Capsule())
+                                        }
+                                    }
+                                    
+                                    HStack(spacing: 6) {
+                                        MinimalStatPill(
+                                            label: "BESTEMMIE",
+                                            value: "\(item.stat.bestemmie)",
+                                            accent: .red
+                                        )
+                                        MinimalStatPill(
+                                            label: "FALLI TECNICI",
+                                            value: "\(item.stat.technicalFouls)",
+                                            accent: .orange
+                                        )
+                                    }
+                                }
+                                .padding(.vertical, 6)
+                                Divider()
+                            }
+                        }
+                    }
+                    .padding(18)
+                    .background(.ultraThinMaterial)
+                    .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .stroke(Color.primary.opacity(0.08), lineWidth: 1)
+                    )
+                    .padding(.horizontal)
+                }
+                .padding(.vertical, 12)
+            }
+        }
+        .navigationTitle(coachName)
+        .navigationBarTitleDisplayMode(.inline)
+        .fullScreenCover(isPresented: $showingFullscreenAvatar) {
+            if let asset = CoachAvatarBadge.assetName(forCoachName: coachName) {
+                FullscreenAvatarOverlay(assetName: asset, title: coachName)
             }
         }
     }
