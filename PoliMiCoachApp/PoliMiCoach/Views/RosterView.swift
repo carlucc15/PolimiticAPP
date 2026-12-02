@@ -1,4 +1,5 @@
 import SwiftUI
+import PhotosUI
 
 struct RosterView: View {
     @ObservedObject private var dataStore = TeamDataStore.shared
@@ -189,7 +190,7 @@ struct RosterView: View {
 // MARK: - Sezione Coach in cima al Roster (solo lettura: medie per partita, avatar cliccabile a schermo intero)
 struct CoachesRosterSection: View {
     @ObservedObject private var dataStore = TeamDataStore.shared
-    @State private var fullscreenCoach: (asset: String, name: String)? = nil
+    @State private var fullscreenCoach: (asset: String?, customImg: UIImage?, name: String)? = nil
     
     let coachNames = ["Carlo Simone", "Niccolò Casoli"]
     
@@ -214,8 +215,10 @@ struct CoachesRosterSection: View {
                     VStack(spacing: 10) {
                         HStack(spacing: 12) {
                             Button(action: {
-                                if let asset = CoachAvatarBadge.assetName(forCoachName: name) {
-                                    fullscreenCoach = (asset, name)
+                                let customImg = dataStore.customAvatarImage(forKey: "coach_\(name)")
+                                let asset = CoachAvatarBadge.assetName(forCoachName: name)
+                                if customImg != nil || asset != nil {
+                                    fullscreenCoach = (asset, customImg, name)
                                 }
                             }) {
                                 CoachAvatarBadge(name: name, size: 46)
@@ -274,7 +277,7 @@ struct CoachesRosterSection: View {
             set: { if !$0 { fullscreenCoach = nil } }
         )) {
             if let item = fullscreenCoach {
-                FullscreenAvatarOverlay(assetName: item.asset, title: item.name)
+                FullscreenAvatarOverlay(assetName: item.asset, customImage: item.customImg, title: item.name)
             }
         }
     }
@@ -532,7 +535,17 @@ struct MinimalStatPill: View {
 struct PlayerDetailView: View {
     let player: Player
     @ObservedObject private var dataStore = TeamDataStore.shared
+    @ObservedObject private var auth = AuthManager.shared
     @State private var showingFullscreenAvatar = false
+    @State private var selectedPhotoItem: PhotosPickerItem? = nil
+    
+    var avatarKey: String { "player_\(player.number)" }
+    var canEditPhoto: Bool {
+        auth.isCoach || (auth.isPlayer && auth.selectedPlayerNumber == player.number)
+    }
+    var hasAnyAvatar: Bool {
+        dataStore.customAvatarImage(forKey: avatarKey) != nil || PlayerAvatarBadge.assetName(forPlayerNumber: player.number) != nil
+    }
     
     var stats: LivePlayerStat {
         dataStore.totalStats(forPlayerNumber: player.number)
@@ -568,32 +581,69 @@ struct PlayerDetailView: View {
             ScrollView {
                 VStack(spacing: 16) {
                     // Header Grande Giocatrice (tocca la foto per vederla a schermo intero in HD)
-                    HStack(spacing: 16) {
-                        Button(action: {
-                            if PlayerAvatarBadge.assetName(forPlayerNumber: player.number) != nil {
-                                showingFullscreenAvatar = true
+                    VStack(spacing: 12) {
+                        HStack(spacing: 16) {
+                            Button(action: {
+                                if hasAnyAvatar {
+                                    showingFullscreenAvatar = true
+                                }
+                            }) {
+                                PlayerAvatarBadge(number: player.number, size: 64, isHero: true)
                             }
-                        }) {
-                            PlayerAvatarBadge(number: player.number, size: 64, isHero: true)
+                            .buttonStyle(.plain)
+                            
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(player.name)
+                                    .font(.system(size: 22, weight: .bold, design: .rounded))
+                                Text(player.secondaryRole != nil ? "\(player.primaryRole) • \(player.secondaryRole!)" : player.primaryRole)
+                                    .font(.system(size: 14, weight: .medium, design: .rounded))
+                                    .foregroundColor(.secondary)
+                            }
+                            
+                            Spacer()
+                            
+                            VStack(alignment: .trailing, spacing: 2) {
+                                Text("\(stats.gamesPlayed)")
+                                    .font(.system(size: 22, weight: .bold, design: .monospaced))
+                                Text("GARE")
+                                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                                    .foregroundColor(.secondary)
+                            }
                         }
-                        .buttonStyle(.plain)
                         
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(player.name)
-                                .font(.system(size: 22, weight: .bold, design: .rounded))
-                            Text(player.secondaryRole != nil ? "\(player.primaryRole) • \(player.secondaryRole!)" : player.primaryRole)
-                                .font(.system(size: 14, weight: .medium, design: .rounded))
-                                .foregroundColor(.secondary)
-                        }
-                        
-                        Spacer()
-                        
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text("\(stats.gamesPlayed)")
-                                .font(.system(size: 22, weight: .bold, design: .monospaced))
-                            Text("GARE")
-                                .font(.system(size: 10, weight: .bold, design: .rounded))
-                                .foregroundColor(.secondary)
+                        if canEditPhoto {
+                            Divider()
+                            HStack(spacing: 10) {
+                                PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
+                                    HStack(spacing: 6) {
+                                        Image(systemName: "camera.fill")
+                                        Text(hasAnyAvatar ? "Cambia Foto" : "Aggiungi Foto")
+                                    }
+                                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 9)
+                                    .background(Color.cyan.opacity(0.18))
+                                    .foregroundColor(.cyan)
+                                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                }
+                                
+                                if dataStore.hasCustomAvatar(forKey: avatarKey) {
+                                    Button(action: {
+                                        dataStore.removeCustomAvatar(forKey: avatarKey)
+                                    }) {
+                                        HStack(spacing: 4) {
+                                            Image(systemName: "arrow.uturn.backward")
+                                            Text("Ripristina")
+                                        }
+                                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                                        .padding(.horizontal, 12)
+                                        .padding(.vertical, 9)
+                                        .background(Color.red.opacity(0.14))
+                                        .foregroundColor(.red)
+                                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                    }
+                                }
+                            }
                         }
                     }
                     .padding(18)
@@ -732,8 +782,21 @@ struct PlayerDetailView: View {
         .navigationTitle(player.name)
         .navigationBarTitleDisplayMode(.inline)
         .fullScreenCover(isPresented: $showingFullscreenAvatar) {
-            if let asset = PlayerAvatarBadge.assetName(forPlayerNumber: player.number) {
-                FullscreenAvatarOverlay(assetName: asset, title: "\(player.name) (#\(player.number))")
+            FullscreenAvatarOverlay(
+                assetName: PlayerAvatarBadge.assetName(forPlayerNumber: player.number),
+                customImage: dataStore.customAvatarImage(forKey: avatarKey),
+                title: "\(player.name) (#\(player.number))"
+            )
+        }
+        .onChange(of: selectedPhotoItem) { newItem in
+            guard let item = newItem else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self) {
+                    await MainActor.run {
+                        dataStore.setCustomAvatar(forKey: avatarKey, rawImageData: data)
+                        selectedPhotoItem = nil
+                    }
+                }
             }
         }
     }
@@ -742,7 +805,14 @@ struct PlayerDetailView: View {
 struct CoachDetailView: View {
     let coachName: String
     @ObservedObject private var dataStore = TeamDataStore.shared
+    @ObservedObject private var auth = AuthManager.shared
     @State private var showingFullscreenAvatar = false
+    @State private var selectedPhotoItem: PhotosPickerItem? = nil
+    
+    var avatarKey: String { "coach_\(coachName)" }
+    var hasAnyAvatar: Bool {
+        dataStore.customAvatarImage(forKey: avatarKey) != nil || CoachAvatarBadge.assetName(forCoachName: coachName) != nil
+    }
     
     var isCarlo: Bool {
         coachName.lowercased().contains("carlo")
@@ -773,32 +843,69 @@ struct CoachDetailView: View {
             ScrollView {
                 VStack(spacing: 16) {
                     // Header Grande Coach (tocca la foto per vederla a schermo intero in HD)
-                    HStack(spacing: 16) {
-                        Button(action: {
-                            if CoachAvatarBadge.assetName(forCoachName: coachName) != nil {
-                                showingFullscreenAvatar = true
+                    VStack(spacing: 12) {
+                        HStack(spacing: 16) {
+                            Button(action: {
+                                if hasAnyAvatar {
+                                    showingFullscreenAvatar = true
+                                }
+                            }) {
+                                CoachAvatarBadge(name: coachName, size: 64)
                             }
-                        }) {
-                            CoachAvatarBadge(name: coachName, size: 64)
+                            .buttonStyle(.plain)
+                            
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text(coachName)
+                                    .font(.system(size: 22, weight: .bold, design: .rounded))
+                                Text("Coach • PoliMi Basket Femminile")
+                                    .font(.system(size: 14, weight: .medium, design: .rounded))
+                                    .foregroundColor(isCarlo ? .cyan : .orange)
+                            }
+                            
+                            Spacer()
+                            
+                            VStack(alignment: .trailing, spacing: 2) {
+                                Text("\(stats.gamesPlayed)")
+                                    .font(.system(size: 22, weight: .bold, design: .monospaced))
+                                Text("GARE")
+                                    .font(.system(size: 10, weight: .bold, design: .rounded))
+                                    .foregroundColor(.secondary)
+                            }
                         }
-                        .buttonStyle(.plain)
                         
-                        VStack(alignment: .leading, spacing: 4) {
-                            Text(coachName)
-                                .font(.system(size: 22, weight: .bold, design: .rounded))
-                            Text("Coach • PoliMi Basket Femminile")
-                                .font(.system(size: 14, weight: .medium, design: .rounded))
-                                .foregroundColor(isCarlo ? .cyan : .orange)
-                        }
-                        
-                        Spacer()
-                        
-                        VStack(alignment: .trailing, spacing: 2) {
-                            Text("\(stats.gamesPlayed)")
-                                .font(.system(size: 22, weight: .bold, design: .monospaced))
-                            Text("GARE")
-                                .font(.system(size: 10, weight: .bold, design: .rounded))
-                                .foregroundColor(.secondary)
+                        if auth.isCoach {
+                            Divider()
+                            HStack(spacing: 10) {
+                                PhotosPicker(selection: $selectedPhotoItem, matching: .images) {
+                                    HStack(spacing: 6) {
+                                        Image(systemName: "camera.fill")
+                                        Text(hasAnyAvatar ? "Cambia Foto" : "Aggiungi Foto")
+                                    }
+                                    .font(.system(size: 13, weight: .bold, design: .rounded))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 9)
+                                    .background(Color.cyan.opacity(0.18))
+                                    .foregroundColor(.cyan)
+                                    .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                }
+                                
+                                if dataStore.hasCustomAvatar(forKey: avatarKey) {
+                                    Button(action: {
+                                        dataStore.removeCustomAvatar(forKey: avatarKey)
+                                    }) {
+                                        HStack(spacing: 4) {
+                                            Image(systemName: "arrow.uturn.backward")
+                                            Text("Ripristina")
+                                        }
+                                        .font(.system(size: 12, weight: .bold, design: .rounded))
+                                        .padding(.horizontal, 12)
+                                        .padding(.vertical, 9)
+                                        .background(Color.red.opacity(0.14))
+                                        .foregroundColor(.red)
+                                        .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                                    }
+                                }
+                            }
                         }
                     }
                     .padding(18)
@@ -913,8 +1020,21 @@ struct CoachDetailView: View {
         .navigationTitle(coachName)
         .navigationBarTitleDisplayMode(.inline)
         .fullScreenCover(isPresented: $showingFullscreenAvatar) {
-            if let asset = CoachAvatarBadge.assetName(forCoachName: coachName) {
-                FullscreenAvatarOverlay(assetName: asset, title: coachName)
+            FullscreenAvatarOverlay(
+                assetName: CoachAvatarBadge.assetName(forCoachName: coachName),
+                customImage: dataStore.customAvatarImage(forKey: avatarKey),
+                title: coachName
+            )
+        }
+        .onChange(of: selectedPhotoItem) { newItem in
+            guard let item = newItem else { return }
+            Task {
+                if let data = try? await item.loadTransferable(type: Data.self) {
+                    await MainActor.run {
+                        dataStore.setCustomAvatar(forKey: avatarKey, rawImageData: data)
+                        selectedPhotoItem = nil
+                    }
+                }
             }
         }
     }

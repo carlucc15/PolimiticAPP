@@ -476,6 +476,12 @@
 
     const AVAILABLE_COACHES = ["Carlo Simone", "Niccolò Casoli"];
     const AUTO_CLOUD_URL = "https://textdb.dev/api/data/polimiticapp_cus_milano_2026_v1_8f3a9c2e";
+    const AUTO_AVATARS_CLOUD_URL = "https://textdb.dev/api/data/polimiticapp_cus_milano_2026_avatars_v1_9c4e2b7a";
+    let customAvatars = {};
+    try {
+      const savedAv = JSON.parse(localStorage.getItem("PoliMi_CustomAvatars_v1") || "{}");
+      if (savedAv && typeof savedAv === "object" && !Array.isArray(savedAv)) customAvatars = savedAv;
+    } catch (e) {}
     let matches = normalizeMatches(JSON.parse(localStorage.getItem("PoliMi_CalendarMatches_v6") || "null") || DEFAULT_MATCHES);
     let userRole = localStorage.getItem("PolimiticAPP_UserRole_v1") || null; // "coach" | "player" | null
     let selectedCoachName = localStorage.getItem("PolimiticAPP_SelectedCoachName_v1") || null;
@@ -717,12 +723,15 @@
       if (userRole === "coach" && hasPendingLocalPush) {
         await pushToCloud();
       }
-      await pullFromCloud(true);
+      await Promise.all([pullFromCloud(true), pullAvatarsFromCloud()]);
     }
 
     setInterval(() => {
       if (!hasPendingLocalPush && userRole) pullFromCloud(false);
     }, 10000);
+    setInterval(() => {
+      if (userRole) pullAvatarsFromCloud();
+    }, 30000);
 
     const PLAYER_AVATARS = {
       1: "avatars/player_1.jpg",   // Federica Compagnino (Rapunzel)
@@ -740,7 +749,224 @@
       "Niccolò Casoli": "avatars/coach_niccolo.jpg"   // Coach Carter
     };
 
-    function openAvatarLightbox(src, title) {
+    function getPlayerAvatarSrc(num) {
+      return customAvatars["player_" + num] || PLAYER_AVATARS[num] || null;
+    }
+
+    function getCoachAvatarSrc(cName) {
+      return customAvatars["coach_" + cName] || COACH_AVATARS[cName] || null;
+    }
+
+    function canEditPlayerAvatar(num) {
+      return userRole === "coach" || (userRole === "player" && selectedPlayerNumber === num);
+    }
+
+    function canEditCoachAvatar(cName) {
+      return userRole === "coach";
+    }
+
+    async function pullAvatarsFromCloud() {
+      try {
+        const res = await fetch(AUTO_AVATARS_CLOUD_URL + "?t=" + Date.now(), { cache: "no-store" });
+        if (res.ok) {
+          const text = await res.text();
+          let obj = null;
+          try { obj = JSON.parse(text); } catch (e) {}
+          if (obj && typeof obj === "object" && !Array.isArray(obj)) {
+            const prevJson = JSON.stringify(customAvatars);
+            customAvatars = obj;
+            try { localStorage.setItem("PoliMi_CustomAvatars_v1", JSON.stringify(customAvatars)); } catch (e) {}
+            if (JSON.stringify(customAvatars) !== prevJson) render();
+          }
+        }
+      } catch (e) {}
+    }
+
+    async function persistCustomAvatarChange(key, dataUrlOrNull) {
+      if (dataUrlOrNull) {
+        customAvatars[key] = dataUrlOrNull;
+      } else {
+        delete customAvatars[key];
+      }
+      try { localStorage.setItem("PoliMi_CustomAvatars_v1", JSON.stringify(customAvatars)); } catch (e) {}
+      render();
+      flashSyncButton("⏳ Salvo...");
+      try {
+        let merged = { ...customAvatars };
+        try {
+          const getRes = await fetch(AUTO_AVATARS_CLOUD_URL + "?t=" + Date.now(), { cache: "no-store" });
+          if (getRes.ok) {
+            const remote = JSON.parse(await getRes.text());
+            if (remote && typeof remote === "object" && !Array.isArray(remote)) {
+              merged = { ...remote };
+              if (dataUrlOrNull) merged[key] = dataUrlOrNull;
+              else delete merged[key];
+            }
+          }
+        } catch (e) {}
+        customAvatars = merged;
+        try { localStorage.setItem("PoliMi_CustomAvatars_v1", JSON.stringify(customAvatars)); } catch (e) {}
+        const postRes = await fetch(AUTO_AVATARS_CLOUD_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain" },
+          body: JSON.stringify(customAvatars)
+        });
+        if (postRes.ok) {
+          flashSyncButton("✓ Foto salvata");
+        } else {
+          flashSyncButton("🔄 Sync");
+        }
+      } catch (e) {
+        flashSyncButton("🔄 Sync");
+      }
+    }
+
+    let avatarEditorState = null;
+
+    function startAvatarUpload(key, title) {
+      closeAvatarLightbox();
+      let input = document.getElementById("avatar-file-input");
+      if (!input) {
+        input = document.createElement("input");
+        input.id = "avatar-file-input";
+        input.type = "file";
+        input.accept = "image/*";
+        input.style.display = "none";
+        document.body.appendChild(input);
+      }
+      input.value = "";
+      input.onchange = (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => openAvatarEditorModal(key, title, img);
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      };
+      input.click();
+    }
+
+    function openAvatarEditorModal(key, title, img) {
+      avatarEditorState = { key, title, img, zoom: 1.0, offsetX: 0, offsetY: 0, dragging: false, lastX: 0, lastY: 0 };
+      let modal = document.getElementById("avatar-editor-modal");
+      if (!modal) {
+        modal = document.createElement("div");
+        modal.id = "avatar-editor-modal";
+        modal.style.cssText = "position:fixed;inset:0;z-index:1000;background:rgba(2,10,26,0.92);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;animation:fadeSlideUp 0.2s ease-out both";
+        document.body.appendChild(modal);
+      }
+      modal.innerHTML = `
+        <div style="width:100%;max-width:380px;background:rgba(6,28,68,0.92);border:1px solid rgba(255,255,255,0.2);border-radius:24px;padding:20px;box-shadow:0 16px 48px rgba(0,0,0,0.65);text-align:center">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+            <strong style="font-size:17px;color:#fff">Modifica Foto • ${title}</strong>
+            <button onclick="closeAvatarEditorModal()" style="background:rgba(255,255,255,0.14);border:1px solid rgba(255,255,255,0.24);color:#fff;width:32px;height:32px;border-radius:50%;font-size:15px;font-weight:800;cursor:pointer">✕</button>
+          </div>
+          <div style="position:relative;width:230px;height:230px;margin:0 auto 14px;border-radius:50%;overflow:hidden;border:3px solid rgba(56,189,248,0.75);box-shadow:0 8px 28px rgba(0,0,0,0.45);touch-action:none;cursor:grab">
+            <canvas id="avatar-crop-canvas" width="360" height="360" style="width:100%;height:100%;display:block"></canvas>
+          </div>
+          <p style="margin:0 0 10px;font-size:11px;color:rgba(255,255,255,0.68)">Trascina la foto per centrarla e usa lo zoom</p>
+          <div style="display:flex;align-items:center;gap:10px;margin:0 6px 16px">
+            <span style="font-size:12px;color:rgba(255,255,255,0.7)">➖</span>
+            <input id="avatar-zoom-slider" type="range" min="1" max="2.5" step="0.02" value="1" style="flex:1;accent-color:#38bdf8" oninput="updateAvatarEditorZoom(this.value)" />
+            <span style="font-size:12px;color:rgba(255,255,255,0.7)">➕</span>
+          </div>
+          <div style="display:flex;gap:10px">
+            <button onclick="closeAvatarEditorModal()" style="flex:1;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,0.22);background:rgba(255,255,255,0.08);color:#fff;font-weight:700;font-size:14px;cursor:pointer">Annulla</button>
+            <button onclick="confirmAvatarEditorSave()" style="flex:1.4;padding:12px;border-radius:14px;border:none;background:linear-gradient(135deg,#0284c7,#38bdf8);color:#fff;font-weight:800;font-size:14px;cursor:pointer;box-shadow:0 4px 14px rgba(56,189,248,0.35)">✓ Salva foto</button>
+          </div>
+        </div>`;
+      modal.style.display = "flex";
+
+      const canvas = document.getElementById("avatar-crop-canvas");
+      const getPos = (ev) => {
+        if (ev.touches && ev.touches[0]) return { x: ev.touches[0].clientX, y: ev.touches[0].clientY };
+        return { x: ev.clientX, y: ev.clientY };
+      };
+      const onStart = (ev) => {
+        if (!avatarEditorState) return;
+        const p = getPos(ev);
+        avatarEditorState.dragging = true;
+        avatarEditorState.lastX = p.x;
+        avatarEditorState.lastY = p.y;
+      };
+      const onMove = (ev) => {
+        if (!avatarEditorState || !avatarEditorState.dragging) return;
+        ev.preventDefault();
+        const p = getPos(ev);
+        avatarEditorState.offsetX += (p.x - avatarEditorState.lastX) * 1.5;
+        avatarEditorState.offsetY += (p.y - avatarEditorState.lastY) * 1.5;
+        avatarEditorState.lastX = p.x;
+        avatarEditorState.lastY = p.y;
+        drawAvatarCropPreview();
+      };
+      const onEnd = () => { if (avatarEditorState) avatarEditorState.dragging = false; };
+      canvas.addEventListener("mousedown", onStart);
+      canvas.addEventListener("touchstart", onStart, { passive: false });
+      window.addEventListener("mousemove", onMove);
+      window.addEventListener("touchmove", onMove, { passive: false });
+      window.addEventListener("mouseup", onEnd);
+      window.addEventListener("touchend", onEnd);
+      avatarEditorState.cleanup = () => {
+        window.removeEventListener("mousemove", onMove);
+        window.removeEventListener("touchmove", onMove);
+        window.removeEventListener("mouseup", onEnd);
+        window.removeEventListener("touchend", onEnd);
+      };
+      drawAvatarCropPreview();
+    }
+
+    function updateAvatarEditorZoom(val) {
+      if (!avatarEditorState) return;
+      avatarEditorState.zoom = parseFloat(val) || 1.0;
+      drawAvatarCropPreview();
+    }
+
+    function drawAvatarCropPreview() {
+      if (!avatarEditorState) return;
+      const canvas = document.getElementById("avatar-crop-canvas");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const size = canvas.width;
+      const { img, zoom } = avatarEditorState;
+      const baseScale = Math.max(size / img.width, size / img.height);
+      const drawW = img.width * baseScale * zoom;
+      const drawH = img.height * baseScale * zoom;
+      const maxX = Math.max(0, (drawW - size) / 2);
+      const maxY = Math.max(0, (drawH - size) / 2);
+      avatarEditorState.offsetX = Math.max(-maxX, Math.min(maxX, avatarEditorState.offsetX));
+      avatarEditorState.offsetY = Math.max(-maxY, Math.min(maxY, avatarEditorState.offsetY));
+      const x = (size - drawW) / 2 + avatarEditorState.offsetX;
+      const y = (size - drawH) / 2 + avatarEditorState.offsetY;
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, size, size);
+      ctx.drawImage(img, x, y, drawW, drawH);
+    }
+
+    function closeAvatarEditorModal() {
+      if (avatarEditorState && avatarEditorState.cleanup) avatarEditorState.cleanup();
+      avatarEditorState = null;
+      const modal = document.getElementById("avatar-editor-modal");
+      if (modal) modal.style.display = "none";
+    }
+
+    async function confirmAvatarEditorSave() {
+      if (!avatarEditorState) return;
+      const canvas = document.getElementById("avatar-crop-canvas");
+      const key = avatarEditorState.key;
+      const dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+      closeAvatarEditorModal();
+      await persistCustomAvatarChange(key, dataUrl);
+    }
+
+    function resetCustomAvatar(key) {
+      if (!customAvatars[key]) return;
+      persistCustomAvatarChange(key, null);
+    }
+
+    function openAvatarLightbox(src, title, editKey = null) {
       if (!src) return;
       let lb = document.getElementById("avatar-lightbox");
       if (!lb) {
@@ -750,13 +976,21 @@
         lb.onclick = closeAvatarLightbox;
         document.body.appendChild(lb);
       }
+      const safeTitle = title.replace(/'/g, "\\'");
+      const safeKey = editKey ? editKey.replace(/'/g, "\\'") : "";
+      const editControls = editKey ? `
+        <div style="display:flex;gap:10px;margin-top:16px" onclick="event.stopPropagation()">
+          <button onclick="startAvatarUpload('${safeKey}','${safeTitle}')" style="padding:10px 18px;border-radius:999px;border:1px solid rgba(56,189,248,0.55);background:rgba(56,189,248,0.22);color:#e0f2fe;font-weight:800;font-size:13px;cursor:pointer">📷 Cambia Foto</button>
+          ${customAvatars[editKey] ? `<button onclick="closeAvatarLightbox();resetCustomAvatar('${safeKey}')" style="padding:10px 14px;border-radius:999px;border:1px solid rgba(248,113,113,0.45);background:rgba(248,113,113,0.16);color:#fecaca;font-weight:700;font-size:12px;cursor:pointer">↺ Ripristina</button>` : ''}
+        </div>` : "";
       lb.innerHTML = `
         <div style="width:100%;max-width:480px;display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
           <strong style="font-size:18px;color:#fff">${title}</strong>
           <button onclick="closeAvatarLightbox()" style="background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.28);color:#fff;width:36px;height:36px;border-radius:50%;font-size:18px;font-weight:800;cursor:pointer">✕</button>
         </div>
         <img src="${src}" alt="${title}" style="width:100%;max-width:460px;aspect-ratio:1;object-fit:contain;border-radius:24px;box-shadow:0 16px 48px rgba(0,0,0,0.65)" />
-        <p style="margin:16px 0 0;font-size:12px;color:rgba(255,255,255,0.6)">Tocca ovunque per chiudere</p>`;
+        ${editControls}
+        <p style="margin:14px 0 0;font-size:12px;color:rgba(255,255,255,0.6)">Tocca ovunque per chiudere</p>`;
       lb.style.display = "flex";
     }
 
@@ -766,7 +1000,7 @@
     }
 
     function renderPlayerBadge(num, extraClass = "", showHash = true) {
-      const av = PLAYER_AVATARS[num];
+      const av = getPlayerAvatarSrc(num);
       if (av) {
         const isSmall = extraClass.includes("small");
         const isHero = extraClass.includes("hero");
@@ -781,7 +1015,7 @@
     }
 
     function renderCoachBadge(cName, sizePx = 44) {
-      const av = COACH_AVATARS[cName];
+      const av = getCoachAvatarSrc(cName);
       const isCarlo = cName.toLowerCase().includes("carlo");
       const accentColor = isCarlo ? "#7dd3fc" : "#fdba74";
       const badgeBg = isCarlo ? "rgba(56,189,248,0.22)" : "rgba(251,146,60,0.22)";
@@ -1119,10 +1353,12 @@
             const accentColor = isCarlo ? "#7dd3fc" : "#fdba74";
             const badgeBg = isCarlo ? "rgba(56,189,248,0.22)" : "rgba(251,146,60,0.22)";
             const safeName = cName.replace(/'/g, "\\'");
+            const coachAv = getCoachAvatarSrc(cName);
+            const coachEditKey = canEditCoachAvatar(cName) ? `coach_${safeName}` : "";
             html += `
               <div class="card" style="cursor:pointer;border-color:${isCarlo ? 'rgba(125,211,252,0.28)' : 'rgba(251,146,60,0.28)'}" onclick="selectedCoachDetailName='${safeName}';render()">
                 <div class="player-header" style="margin-bottom:10px">
-                  <div style="${COACH_AVATARS[cName] ? 'cursor:pointer' : ''}" onclick="${COACH_AVATARS[cName] ? `event.stopPropagation();openAvatarLightbox('${COACH_AVATARS[cName]}','${safeName}')` : ''}">${renderCoachBadge(cName, 46)}</div>
+                  <div style="${coachAv ? 'cursor:pointer' : ''}" onclick="${coachAv ? `event.stopPropagation();openAvatarLightbox(getCoachAvatarSrc('${safeName}'),'${safeName}',${coachEditKey ? `'${coachEditKey}'` : 'null'})` : ''}">${renderCoachBadge(cName, 46)}</div>
                   <div class="player-title">
                     <h3 style="font-size:17px">${cName}</h3>
                     <p style="color:${accentColor};font-weight:700">Coach</p>
@@ -1187,22 +1423,31 @@
             });
           }
 
+          const coachAv = getCoachAvatarSrc(cName);
+          const coachKey = "coach_" + cName;
+          const safeCoachKey = coachKey.replace(/'/g, "\\'");
+          const canEditCoach = canEditCoachAvatar(cName);
           mainHtml = `
             <div class="pills-bar">
               <button class="pill" onclick="selectedCoachDetailName=null;render()">◀ Torna ${isCoach ? 'al Roster' : 'alle Statistiche'}</button>
             </div>
             <div class="card" style="border-color:${isCarlo ? 'rgba(125,211,252,0.28)' : 'rgba(251,146,60,0.28)'}">
               <div class="player-header" style="margin-bottom:0">
-                <div style="${COACH_AVATARS[cName] ? 'cursor:pointer' : ''}" onclick="${COACH_AVATARS[cName] ? `openAvatarLightbox('${COACH_AVATARS[cName]}','${safeName}')` : ''}">${renderCoachBadge(cName, 64)}</div>
+                <div style="${coachAv ? 'cursor:pointer' : ''}" onclick="${coachAv ? `openAvatarLightbox(getCoachAvatarSrc('${safeName}'),'${safeName}',${canEditCoach ? `'${safeCoachKey}'` : 'null'})` : ''}">${renderCoachBadge(cName, 64)}</div>
                 <div class="player-title">
                   <h3 style="font-size:21px">${cName}</h3>
-                  <p style="font-size:13px;color:${accentColor};font-weight:700">Coach${COACH_AVATARS[cName] ? ' • Tocca la foto per ingrandire' : ''}</p>
+                  <p style="font-size:13px;color:${accentColor};font-weight:700">Coach${coachAv ? ' • Tocca la foto per ingrandire' : ''}</p>
                 </div>
                 <div style="text-align:right">
                   <div style="font-size:22px;font-weight:900;font-family:ui-monospace,SFMono-Regular,Menlo,monospace">${st.gp}</div>
                   <div style="font-size:10px;font-weight:800;color:var(--text-secondary)">GARE</div>
                 </div>
               </div>
+              ${canEditCoach ? `
+                <div style="display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--card-border)">
+                  <button onclick="startAvatarUpload('${safeCoachKey}','${safeName}')" style="flex:1;padding:9px 12px;border-radius:12px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.16);color:#e0f2fe;font-weight:800;font-size:12px;cursor:pointer">📷 Cambia Foto</button>
+                  ${customAvatars[coachKey] ? `<button onclick="resetCustomAvatar('${safeCoachKey}')" style="padding:9px 12px;border-radius:12px;border:1px solid rgba(248,113,113,0.4);background:rgba(248,113,113,0.12);color:#fecaca;font-weight:700;font-size:12px;cursor:pointer">↺ Ripristina</button>` : ''}
+                </div>` : ''}
             </div>
             <div class="card">
               <div style="font-size:11px;font-weight:800;letter-spacing:0.8px;color:var(--text-secondary);margin-bottom:10px">MEDIE A PARTITA & TOTALI</div>
@@ -1267,22 +1512,31 @@
               });
             }
 
+            const playerAv = getPlayerAvatarSrc(p.number);
+            const playerKey = "player_" + p.number;
+            const safePlayerName = p.name.replace(/'/g, "\\'");
+            const canEditPlayer = canEditPlayerAvatar(p.number);
             mainHtml = `
               <div class="pills-bar">
                 <button class="pill" onclick="selectedPlayerDetailNumber=null;render()">◀ Torna ${isCoach ? 'al Roster' : 'alle Statistiche'}</button>
               </div>
               <div class="card">
                 <div class="player-header" style="margin-bottom:0">
-                  <div style="${PLAYER_AVATARS[p.number] ? 'cursor:pointer' : ''}" onclick="${PLAYER_AVATARS[p.number] ? `openAvatarLightbox('${PLAYER_AVATARS[p.number]}','${p.name.replace(/'/g, "\\'")} (#${p.number})')` : ''}">${renderPlayerBadge(p.number, "hero")}</div>
+                  <div style="${playerAv ? 'cursor:pointer' : ''}" onclick="${playerAv ? `openAvatarLightbox(getPlayerAvatarSrc(${p.number}),'${safePlayerName} (#${p.number})',${canEditPlayer ? `'${playerKey}'` : 'null'})` : ''}">${renderPlayerBadge(p.number, "hero")}</div>
                   <div class="player-title">
                     <h3 style="font-size:21px">${p.name}</h3>
-                    <p style="font-size:13px">${p.primaryRole}${PLAYER_AVATARS[p.number] ? ' • Tocca la foto per ingrandire' : ''}</p>
+                    <p style="font-size:13px">${p.primaryRole}${playerAv ? ' • Tocca la foto per ingrandire' : ''}</p>
                   </div>
                   <div style="text-align:right">
                     <div style="font-size:22px;font-weight:900;font-family:ui-monospace,SFMono-Regular,Menlo,monospace">${st.gp}</div>
                     <div style="font-size:10px;font-weight:800;color:var(--text-secondary)">GARE</div>
                   </div>
                 </div>
+                ${canEditPlayer ? `
+                  <div style="display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--card-border)">
+                    <button onclick="startAvatarUpload('${playerKey}','${safePlayerName}')" style="flex:1;padding:9px 12px;border-radius:12px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.16);color:#e0f2fe;font-weight:800;font-size:12px;cursor:pointer">📷 ${playerAv ? 'Cambia Foto' : 'Aggiungi Foto'}</button>
+                    ${customAvatars[playerKey] ? `<button onclick="resetCustomAvatar('${playerKey}')" style="padding:9px 12px;border-radius:12px;border:1px solid rgba(248,113,113,0.4);background:rgba(248,113,113,0.12);color:#fecaca;font-weight:700;font-size:12px;cursor:pointer">↺ Ripristina</button>` : ''}
+                  </div>` : ''}
               </div>
               <div class="card">
                 <div style="font-size:11px;font-weight:800;letter-spacing:0.8px;color:var(--text-secondary);margin-bottom:10px">MEDIE A PARTITA & TOTALI</div>
@@ -1335,6 +1589,7 @@
                   <h3 style="font-size:22px">${me.name}</h3>
                   <p style="font-size:13px">${me.primaryRole}</p>
                 </div>
+                <button onclick="event.stopPropagation();startAvatarUpload('player_${me.number}','${me.name.replace(/'/g, "\\'")}')" style="padding:7px 11px;border-radius:999px;border:1px solid rgba(56,189,248,0.45);background:rgba(56,189,248,0.18);color:#e0f2fe;font-weight:800;font-size:11px;cursor:pointer;white-space:nowrap">📷 Foto</button>
               </div>
               <div class="stats-grid-2">
                 <div class="stat-box hero">
@@ -1920,7 +2175,10 @@
         </nav>`;
     }
 
-    if (userRole) pullFromCloud(false);
+    if (userRole) {
+      pullFromCloud(false);
+      pullAvatarsFromCloud();
+    }
     render();
   </script>
 </body>

@@ -1,6 +1,7 @@
 import Foundation
 import SwiftUI
 import Combine
+import UIKit
 
 // MARK: - Sfondo Solo Blu PoliMi (senza logo in trasparenza, per Login e Tutorial)
 public struct PoliMiSolidBlueBackground: View {
@@ -486,11 +487,14 @@ public final class TeamDataStore: ObservableObject {
     
     @Published public var isSyncing: Bool = false
     @Published public var justSynced: Bool = false
+    @Published public var customAvatars: [String: String] = [:]
     private var isApplyingRemoteUpdate: Bool = false
     private var hasPendingLocalPush: Bool = false
     
+    public static let defaultAvatarsCloudURL = "https://textdb.dev/api/data/polimiticapp_cus_milano_2026_avatars_v1_9c4e2b7a"
     private let matchesStorageKey = "PoliMi_CalendarMatches_v6"
     private let selectedMatchKey = "PoliMi_SelectedLiveMatchID_v6"
+    private let customAvatarsStorageKey = "PoliMi_CustomAvatars_v1"
     
     public init() {
         if let data = UserDefaults.standard.data(forKey: matchesStorageKey),
@@ -509,8 +513,14 @@ public final class TeamDataStore: ObservableObject {
             self.selectedLiveMatchID = self.matches.first?.id
         }
         
+        if let avData = UserDefaults.standard.data(forKey: customAvatarsStorageKey),
+           let decodedAv = try? JSONDecoder().decode([String: String].self, from: avData) {
+            self.customAvatars = decodedAv
+        }
+        
         // Scarica automaticamente gli ultimi aggiornamenti all'avvio
         pullFromCloud()
+        pullAvatarsFromCloud()
     }
     
     // Chiamato premendo il tasto "Sync": scarica subito i risultati aggiornati (o invia se c'è una modifica locale in coda)
@@ -521,6 +531,115 @@ public final class TeamDataStore: ObservableObject {
         } else {
             pullFromCloud()
         }
+        pullAvatarsFromCloud()
+    }
+    
+    // MARK: - Gestione & Cloud Sync Avatar Personalizzati (tutti gli utenti possono cambiare la propria foto)
+    public func hasCustomAvatar(forKey key: String) -> Bool {
+        customAvatars[key] != nil
+    }
+    
+    public func customAvatarImage(forKey key: String) -> UIImage? {
+        guard let dataUrl = customAvatars[key] else { return nil }
+        let base64Str: String
+        if let range = dataUrl.range(of: "base64,") {
+            base64Str = String(dataUrl[range.upperBound...])
+        } else {
+            base64Str = dataUrl
+        }
+        guard let data = Data(base64Encoded: base64Str, options: .ignoreUnknownCharacters) else { return nil }
+        return UIImage(data: data)
+    }
+    
+    public func setCustomAvatar(forKey key: String, rawImageData: Data) {
+        guard let original = UIImage(data: rawImageData) else { return }
+        let targetSize = CGSize(width: 360, height: 360)
+        let renderer = UIGraphicsImageRenderer(size: targetSize)
+        let squareImg = renderer.image { ctx in
+            UIColor.white.setFill()
+            ctx.fill(CGRect(origin: .zero, size: targetSize))
+            let scale = max(targetSize.width / original.size.width, targetSize.height / original.size.height)
+            let drawW = original.size.width * scale
+            let drawH = original.size.height * scale
+            let drawRect = CGRect(
+                x: (targetSize.width - drawW) / 2.0,
+                y: (targetSize.height - drawH) / 2.0,
+                width: drawW,
+                height: drawH
+            )
+            original.draw(in: drawRect)
+        }
+        guard let jpegData = squareImg.jpegData(compressionQuality: 0.78) else { return }
+        let dataUrl = "data:image/jpeg;base64," + jpegData.base64EncodedString()
+        persistCustomAvatarChange(key: key, dataUrl: dataUrl)
+    }
+    
+    public func removeCustomAvatar(forKey key: String) {
+        persistCustomAvatarChange(key: key, dataUrl: nil)
+    }
+    
+    private func saveCustomAvatarsLocally() {
+        if let encoded = try? JSONEncoder().encode(customAvatars) {
+            UserDefaults.standard.set(encoded, forKey: customAvatarsStorageKey)
+        }
+    }
+    
+    public func pullAvatarsFromCloud() {
+        guard let url = URL(string: Self.defaultAvatarsCloudURL + "?t=\(Int(Date().timeIntervalSince1970))") else { return }
+        var request = URLRequest(url: url)
+        request.cachePolicy = .reloadIgnoringLocalCacheData
+        URLSession.shared.dataTask(with: request) { data, _, error in
+            guard let data = data, error == nil,
+                  let remote = try? JSONDecoder().decode([String: String].self, from: data) else { return }
+            DispatchQueue.main.async {
+                if self.customAvatars != remote {
+                    self.customAvatars = remote
+                    self.saveCustomAvatarsLocally()
+                }
+            }
+        }.resume()
+    }
+    
+    private func persistCustomAvatarChange(key: String, dataUrl: String?) {
+        if let val = dataUrl {
+            customAvatars[key] = val
+        } else {
+            customAvatars.removeValue(forKey: key)
+        }
+        saveCustomAvatarsLocally()
+        
+        guard let getURL = URL(string: Self.defaultAvatarsCloudURL + "?t=\(Int(Date().timeIntervalSince1970))"),
+              let postURL = URL(string: Self.defaultAvatarsCloudURL) else { return }
+        
+        var getReq = URLRequest(url: getURL)
+        getReq.cachePolicy = .reloadIgnoringLocalCacheData
+        
+        URLSession.shared.dataTask(with: getReq) { data, _, _ in
+            var merged = self.customAvatars
+            if let data = data,
+               let remote = try? JSONDecoder().decode([String: String].self, from: data) {
+                merged = remote
+                if let val = dataUrl {
+                    merged[key] = val
+                } else {
+                    merged.removeValue(forKey: key)
+                }
+            }
+            guard let payload = try? JSONEncoder().encode(merged) else { return }
+            var postReq = URLRequest(url: postURL)
+            postReq.httpMethod = "POST"
+            postReq.setValue("text/plain", forHTTPHeaderField: "Content-Type")
+            postReq.httpBody = payload
+            URLSession.shared.dataTask(with: postReq) { _, response, error in
+                DispatchQueue.main.async {
+                    self.customAvatars = merged
+                    self.saveCustomAvatarsLocally()
+                    if let http = response as? HTTPURLResponse, (200...299).contains(http.statusCode), error == nil {
+                        self.showSyncedConfirmation()
+                    }
+                }
+            }.resume()
+        }.resume()
     }
     
     public func pushToCloud(thenPull: Bool = false) {
@@ -843,6 +962,7 @@ public struct PlayerAvatarBadge: View {
     public let size: CGFloat
     public var showHash: Bool = true
     public var isHero: Bool = false
+    @ObservedObject private var dataStore = TeamDataStore.shared
     
     public init(number: Int, size: CGFloat, showHash: Bool = true, isHero: Bool = false) {
         self.number = number
@@ -867,18 +987,28 @@ public struct PlayerAvatarBadge: View {
     }
     
     public var body: some View {
-        if let asset = Self.assetName(forPlayerNumber: number) {
+        let customImg = dataStore.customAvatarImage(forKey: "player_\(number)")
+        let asset = Self.assetName(forPlayerNumber: number)
+        if customImg != nil || asset != nil {
             ZStack(alignment: .bottomTrailing) {
-                Image(asset)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                    .frame(width: size, height: size)
-                    .clipShape(Circle())
-                    .overlay(
-                        Circle()
-                            .stroke(Color.white.opacity(isHero ? 0.55 : 0.30), lineWidth: isHero ? 2 : 1.2)
-                    )
-                    .shadow(color: isHero ? .blue.opacity(0.35) : .black.opacity(0.22), radius: isHero ? 8 : 4)
+                Group {
+                    if let uiImg = customImg {
+                        Image(uiImage: uiImg)
+                            .resizable()
+                            .aspectRatio(contentMode: .fill)
+                    } else if let asset = asset {
+                        Image(asset)
+                            .resizable()
+                            .aspectRatio(contentMode: .fill)
+                    }
+                }
+                .frame(width: size, height: size)
+                .clipShape(Circle())
+                .overlay(
+                    Circle()
+                        .stroke(Color.white.opacity(isHero ? 0.55 : 0.30), lineWidth: isHero ? 2 : 1.2)
+                )
+                .shadow(color: isHero ? .blue.opacity(0.35) : .black.opacity(0.22), radius: isHero ? 8 : 4)
                 
                 Text("#\(number)")
                     .font(.system(size: max(9, size * 0.21), weight: .black, design: .monospaced))
@@ -908,6 +1038,7 @@ public struct PlayerAvatarBadge: View {
 public struct CoachAvatarBadge: View {
     public let name: String
     public let size: CGFloat
+    @ObservedObject private var dataStore = TeamDataStore.shared
     
     public init(name: String, size: CGFloat = 44) {
         self.name = name
@@ -934,17 +1065,26 @@ public struct CoachAvatarBadge: View {
     }
     
     public var body: some View {
-        if let asset = avatarAsset {
-            Image(asset)
-                .resizable()
-                .aspectRatio(contentMode: .fill)
-                .frame(width: size, height: size)
-                .clipShape(Circle())
-                .overlay(
-                    Circle()
-                        .stroke((isCarlo ? Color.cyan : Color.orange).opacity(0.55), lineWidth: 1.5)
-                )
-                .shadow(color: .black.opacity(0.25), radius: 4)
+        let customImg = dataStore.customAvatarImage(forKey: "coach_\(name)")
+        if customImg != nil || avatarAsset != nil {
+            Group {
+                if let uiImg = customImg {
+                    Image(uiImage: uiImg)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                } else if let asset = avatarAsset {
+                    Image(asset)
+                        .resizable()
+                        .aspectRatio(contentMode: .fill)
+                }
+            }
+            .frame(width: size, height: size)
+            .clipShape(Circle())
+            .overlay(
+                Circle()
+                    .stroke((isCarlo ? Color.cyan : Color.orange).opacity(0.55), lineWidth: 1.5)
+            )
+            .shadow(color: .black.opacity(0.25), radius: 4)
         } else {
             Text(isCarlo ? "CS" : "NC")
                 .font(.system(size: size * 0.36, weight: .black, design: .monospaced))
@@ -958,12 +1098,14 @@ public struct CoachAvatarBadge: View {
 
 // MARK: - Visualizzatore Avatar a Schermo Intero (HD)
 public struct FullscreenAvatarOverlay: View {
-    public let assetName: String
+    public let assetName: String?
+    public let customImage: UIImage?
     public let title: String
     @Environment(\.dismiss) private var dismiss
     
-    public init(assetName: String, title: String) {
+    public init(assetName: String? = nil, customImage: UIImage? = nil, title: String) {
         self.assetName = assetName
+        self.customImage = customImage
         self.title = title
     }
     
@@ -988,12 +1130,20 @@ public struct FullscreenAvatarOverlay: View {
                 
                 Spacer()
                 
-                Image(assetName)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                    .shadow(color: .black.opacity(0.5), radius: 24)
-                    .padding(.horizontal, 16)
+                Group {
+                    if let uiImg = customImage {
+                        Image(uiImage: uiImg)
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                    } else if let asset = assetName {
+                        Image(asset)
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .shadow(color: .black.opacity(0.5), radius: 24)
+                .padding(.horizontal, 16)
                 
                 Spacer()
                 
