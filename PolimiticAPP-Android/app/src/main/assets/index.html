@@ -345,11 +345,213 @@
     .welcome-anim {
       animation: fadeSlideUp 0.5s ease-out both;
     }
+    /* === Natale 2026 Popup === */
+    @keyframes xmasSnowfall {
+      0% { transform: translateY(-14px) translateX(0); opacity: 0; }
+      15% { opacity: 0.9; }
+      85% { opacity: 0.85; }
+      100% { transform: translateY(105vh) translateX(22px); opacity: 0; }
+    }
+    @keyframes xmasTwinkle {
+      0%, 100% { opacity: 0.45; transform: scale(0.92); }
+      50% { opacity: 1; transform: scale(1.16); }
+    }
+    @keyframes xmasPopIn {
+      0% { opacity: 0; transform: scale(0.88) translateY(18px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes xmasPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.55); }
+      50% { box-shadow: 0 0 0 7px rgba(250, 204, 21, 0); }
+    }
+    .xmas-header-btn {
+      background: linear-gradient(135deg, #dc2626, #15803d);
+      color: #ffffff;
+      border: 1px solid rgba(253, 224, 71, 0.65);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      animation: xmasPulse 2.2s infinite;
+    }
+    .xmas-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));
+      background: radial-gradient(circle at top, rgba(153, 27, 27, 0.82), rgba(6, 26, 20, 0.93));
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: opacity 0.28s ease;
+    }
+    .xmas-overlay.xmas-closing {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .xmas-snow-layer, .xmas-confetti-layer {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .xmas-confetti-layer { z-index: 10002; }
+    .xmas-snowflake {
+      position: absolute;
+      top: -16px;
+      color: #ffffff;
+      user-select: none;
+      animation-name: xmasSnowfall;
+      animation-timing-function: linear;
+      animation-iteration-count: infinite;
+    }
+    .xmas-confetti-piece {
+      position: absolute;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      pointer-events: none;
+    }
+    .xmas-card {
+      position: relative;
+      z-index: 10001;
+      width: 100%;
+      max-width: 390px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      border-radius: 28px;
+      border: 1.5px solid rgba(253, 224, 71, 0.5);
+      background: linear-gradient(160deg, #991b1b 0%, #7f1d1d 45%, #14532d 100%);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      animation: xmasPopIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .xmas-garland {
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 12px 24px 4px;
+    }
+    .xmas-bulb {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      animation: xmasTwinkle 2.2s ease-in-out infinite;
+    }
+    .xmas-bulb.gold { background: #fde047; box-shadow: 0 0 10px #fde047; }
+    .xmas-bulb.red { background: #f87171; box-shadow: 0 0 10px #f87171; }
+    .xmas-bulb.green { background: #6ee7b7; box-shadow: 0 0 10px #6ee7b7; }
+    .xmas-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .xmas-body {
+      padding: 6px 18px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .xmas-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(250, 204, 21, 0.2);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      color: #fef08a;
+    }
+    .xmas-photo-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid rgba(253, 224, 71, 0.65);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      background: rgba(0, 0, 0, 0.3);
+    }
+    .xmas-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 35%;
+      display: block;
+    }
+    .xmas-ribbon {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(220, 38, 38, 0.92);
+      border: 1px solid rgba(253, 224, 71, 0.65);
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+    }
+    .xmas-title {
+      margin: 2px 0 0;
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: -0.3px;
+      color: #fde047;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+    .xmas-msg {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.95);
+    }
+    .xmas-sig {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fef08a;
+    }
+    .xmas-cta {
+      width: 100%;
+      margin-top: 2px;
+      padding: 12px 18px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(90deg, #facc15, #fde047, #f59e0b);
+      color: #450a0a;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+    .xmas-cta:active { transform: scale(0.97); }
   </style>
 </head>
 <body>
   <div class="polimi-bg-logo" id="bg-logo"></div>
   <div class="app-container" id="app-root"></div>
+  <div id="xmas-modal-root"></div>
 
   <script>
     const DEFAULT_ROSTER = [
@@ -757,12 +959,16 @@
       return customAvatars["coach_" + cName] || COACH_AVATARS[cName] || null;
     }
 
+    function isCarloAdmin() {
+      return userRole === "coach" && (selectedCoachName || "").toLowerCase().includes("carlo");
+    }
+
     function canEditPlayerAvatar(num) {
-      return userRole === "coach" || (userRole === "player" && selectedPlayerNumber === num);
+      return isCarloAdmin() || (userRole === "player" && selectedPlayerNumber === num);
     }
 
     function canEditCoachAvatar(cName) {
-      return userRole === "coach";
+      return isCarloAdmin() || (userRole === "coach" && selectedCoachName === cName);
     }
 
     async function pullAvatarsFromCloud() {
@@ -2161,6 +2367,7 @@
         <header>
           <h1>${titles[currentTab]}</h1>
           <div class="header-actions">
+            ${isChristmasActive() ? `<button class="xmas-header-btn" onclick="openXmasModal()">🎄 Auguri</button>` : ''}
             <button class="sync-btn" id="sync-btn" onclick="syncNow()">🔄 Sync</button>
             <button class="logout-btn" onclick="doLogout()">Esci</button>
           </div>
@@ -2175,11 +2382,134 @@
         </nav>`;
     }
 
+    const XMAS_SEEN_KEY = "polimiticapp_xmas_2026_seen";
+
+    function isChristmasPreview() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        return params.get("natale") === "1";
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function isChristmasActive() {
+      if (isChristmasPreview()) return true;
+      const now = new Date();
+      return now.getMonth() === 11 && (now.getDate() === 25 || now.getDate() === 26);
+    }
+
+    function openXmasModal() {
+      const container = document.getElementById("xmas-modal-root");
+      if (!container) return;
+      container.innerHTML = `
+        <div class="xmas-overlay" id="xmas-overlay">
+          <div class="xmas-snow-layer" id="xmas-snow-layer"></div>
+          <div class="xmas-confetti-layer" id="xmas-confetti-layer"></div>
+          <div class="xmas-card">
+            <div class="xmas-garland">
+              <span class="xmas-bulb gold"></span>
+              <span class="xmas-bulb red" style="animation-delay:0.4s"></span>
+              <span class="xmas-bulb green" style="animation-delay:0.8s"></span>
+              <span class="xmas-bulb gold" style="animation-delay:1.2s"></span>
+              <span class="xmas-bulb red" style="animation-delay:1.6s"></span>
+              <span class="xmas-bulb green" style="animation-delay:0.6s"></span>
+              <span class="xmas-bulb gold" style="animation-delay:1.0s"></span>
+            </div>
+            <button class="xmas-close" aria-label="Chiudi" onclick="closeXmasModal(false)">✕</button>
+            <div class="xmas-body">
+              <div class="xmas-badge">✨ 25 DICEMBRE • POLIMITICAPP ✨</div>
+              <div class="xmas-photo-wrap">
+                <img src="natale2026.jpg" alt="Buon Natale Chicas&Nick" />
+                <div class="xmas-ribbon">🎄 Natale 2026</div>
+              </div>
+              <h2 class="xmas-title">Buon Natale Chicas&amp;Nick</h2>
+              <p class="xmas-msg">Tanti tanti auguri di buon natale mie care polimistiche, ovunque voi siate sparse per l'Italia spero stiate passando delle buone feste. Detto ciò non mangiate troppo che la cellulite non piace a nessuno (ciccione di merda) e vi aspecto cariche per un 2027 con un solo obiettivo in mente..... VINCERE!</p>
+              <div class="xmas-sig">Il Signor Coach Carlos Imone</div>
+              <button class="xmas-cta" onclick="closeXmasModal(true)">Grazie Coach! 🎁</button>
+            </div>
+          </div>
+        </div>`;
+      const snowLayer = document.getElementById("xmas-snow-layer");
+      const symbols = ["❄", "❅", "•", "✦"];
+      for (let i = 0; i < 28; i++) {
+        const flake = document.createElement("span");
+        flake.className = "xmas-snowflake";
+        flake.textContent = symbols[i % symbols.length];
+        flake.style.left = (Math.random() * 100) + "%";
+        flake.style.fontSize = (10 + Math.random() * 11) + "px";
+        flake.style.animationDuration = (4.5 + Math.random() * 5) + "s";
+        flake.style.animationDelay = (-Math.random() * 8) + "s";
+        flake.style.opacity = (0.5 + Math.random() * 0.5).toFixed(2);
+        snowLayer.appendChild(flake);
+      }
+      try { localStorage.setItem(XMAS_SEEN_KEY, "1"); } catch (e) {}
+    }
+
+    function launchXmasConfetti() {
+      const layer = document.getElementById("xmas-confetti-layer");
+      if (!layer) return;
+      const colors = ["#facc15", "#ef4444", "#22c55e", "#ffffff", "#fb923c"];
+      for (let i = 0; i < 40; i++) {
+        const p = document.createElement("div");
+        p.className = "xmas-confetti-piece";
+        p.style.background = colors[i % colors.length];
+        p.style.left = "50%";
+        p.style.top = "62%";
+        const angle = (Math.PI * 2 * i) / 40 + (Math.random() - 0.5) * 0.4;
+        const dist = 70 + Math.random() * 170;
+        const dx = Math.cos(angle) * dist;
+        const dy = Math.sin(angle) * dist - 50;
+        const rot = Math.random() * 540 - 270;
+        if (p.animate) {
+          p.animate([
+            { transform: "translate(0, 0) rotate(0deg) scale(1)", opacity: 1 },
+            { transform: `translate(${dx}px, ${dy}px) rotate(${rot}deg) scale(0.7)`, opacity: 0 }
+          ], {
+            duration: 750 + Math.random() * 350,
+            easing: "cubic-bezier(0.16, 1, 0.3, 1)",
+            fill: "forwards"
+          });
+        }
+        layer.appendChild(p);
+      }
+    }
+
+    function closeXmasModal(withConfetti) {
+      const overlay = document.getElementById("xmas-overlay");
+      const container = document.getElementById("xmas-modal-root");
+      if (!overlay || !container) return;
+      if (withConfetti) {
+        launchXmasConfetti();
+        setTimeout(() => {
+          overlay.classList.add("xmas-closing");
+          setTimeout(() => { container.innerHTML = ""; }, 280);
+        }, 420);
+      } else {
+        overlay.classList.add("xmas-closing");
+        setTimeout(() => { container.innerHTML = ""; }, 280);
+      }
+    }
+
+    function maybeAutoOpenXmasModal() {
+      if (!isChristmasActive()) return;
+      if (isChristmasPreview()) {
+        setTimeout(openXmasModal, 250);
+        return;
+      }
+      let seen = false;
+      try { seen = localStorage.getItem(XMAS_SEEN_KEY) === "1"; } catch (e) {}
+      if (!seen) {
+        setTimeout(openXmasModal, 350);
+      }
+    }
+
     if (userRole) {
       pullFromCloud(false);
       pullAvatarsFromCloud();
     }
     render();
+    maybeAutoOpenXmasModal();
   </script>
 </body>
 </html>
